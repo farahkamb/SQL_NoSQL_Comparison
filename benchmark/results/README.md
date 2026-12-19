@@ -1,176 +1,123 @@
-# Résultats des benchmarks MySQL
+# Résultats des benchmarks — SQL vs NoSQL Comparison
 
-## 1. Présentation
+## 1. Organisation des dossiers (séparation stricte des volumes)
 
-Ce dossier contient les résultats des expérimentations réalisées sur MySQL dans le cadre du projet **SQL vs NoSQL Comparison**.
+Les résultats expérimentaux sont désormais strictement séparés par volume de commandes afin d’éviter tout mélange entre **10 000** et **1 000 000** commandes :
 
-L'objectif est d'évaluer les performances de MySQL sur une base de données e-commerce contenant :
+| Dossier | Volume | Contenu réel | Origine Git |
+|---|---:|---|---|
+| `1000000_orders/` | **1 000 000 commandes** | 6 CSV MySQL (requêtes avant/après index + charge 1/5/10 utilisateurs) | Commit `0d92d12` (restaurés à l’octet près) |
+| `10000_orders/` | **10 000 commandes** | 6 CSV (MySQL après index, MongoDB `references` & `embedded`, comparaison d’index MongoDB, comparaison de stockage) | Commit `e53d6c3` |
 
-- 1 000 000 commandes ;
-- 3 002 125 lignes de commande ;
-- 1 000 000 paiements ;
-- 1 000 clients ;
-- 500 produits ;
-- 20 catégories.
+> **Avertissement sur les fichiers à la racine de `benchmark/results/` :** les CSV présents directement à la racine (`benchmark/results/*.csv`) constituent un mélange hérité des deux campagnes (`benchmark_mysql.csv`, `benchmark_mysql_summary.csv`, `mongodb_*.csv` et `storage_comparison.csv` à **10 000 commandes** ; `benchmark_mysql_before_indexes*.csv` et `benchmark_load*.csv` à **1 000 000 commandes**). Ils sont conservés temporairement sans modification tant que les scripts de benchmark ne sont pas refactorés pour écrire directement dans `<volume>_orders/`. **Ne pas utiliser la racine pour une analyse comparative : toujours lire depuis `10000_orders/` ou `1000000_orders/`.**
 
-Les expérimentations portent sur le temps d'exécution des requêtes, l'impact des index, l'espace disque utilisé et le comportement sous charge.
+---
 
-## 2. Benchmark des requêtes SQL
+## 2. Campagne à 1 000 000 commandes (`1000000_orders/`) — MySQL uniquement
 
-Le script `benchmark_mysql.py` mesure les performances des dix requêtes SQL du projet.
+Volume source : 1 000 000 commandes, 3 002 125 lignes de commande, 1 000 000 paiements, 1 000 clients, 500 produits, 20 catégories.
 
-Les mesures sont réalisées avec :
-- 1 exécution de préchauffage (*warm-up*) ;
-- 10 répétitions par requête ;
-- calcul du temps moyen et d'autres statistiques descriptives.
+Les fichiers restaurés depuis `0d92d12` sont :
+- `benchmark_mysql_before_indexes.csv` / `benchmark_mysql_summary_before_indexes.csv` (10 répétitions, Q1 = 1 144 lignes, Q3 = 4 796 lignes)
+- `benchmark_mysql.csv` / `benchmark_mysql_summary.csv` (10 répétitions, après ajout des index retenus)
+- `benchmark_load.csv` / `benchmark_load_summary.csv` (test de charge lecture Q1–Q8 à 1, 5 et 10 utilisateurs simultanés)
 
-Commande utilisée :
+### Temps moyens MySQL (en secondes)
 
-```powershell
-python .\benchmark\benchmark_mysql.py --repetitions 10 --warmups 1
-```
+| Requête | Avant index (s) | Après index (s) | Répétitions |
+|---|---:|---:|---:|
+| Q1 | 0.017297 | 0.020164 | 10 |
+| Q2 | 0.001545 | 0.001652 | 10 |
+| Q3 | 0.746115 | 0.053288 | 10 |
+| Q4 | 1.709602 | 1.462511 | 10 |
+| Q5 | 12.687481 | 5.712519 | 10 |
+| Q6 | 2.164670 | 2.320277 | 10 |
+| Q7 | 0.068728 | 0.061540 | 10 |
+| Q8 | 0.001534 | 0.002001 | 10 |
+| Q9 | 0.001377 | 0.001463 | 10 |
+| Q10 | 0.003219 | 0.002392 | 10 |
 
-### Résultats finaux après optimisation des index
+### Index MySQL étudiés (voir `mysql/indexes.sql`)
 
-| Requête | Temps moyen (secondes) |
-|---|---:|
-| Q1 | 0.020164 |
-| Q2 | 0.001652 |
-| Q3 | 0.053288 |
-| Q4 | 1.462511 |
-| Q5 | 5.712519 |
-| Q6 | 2.320277 |
-| Q7 | 0.061540 |
-| Q8 | 0.002001 |
-| Q9 | 0.001463 |
-| Q10 | 0.002392 |
+- **Conservés :**
+  - `idx_commandes_date` sur `commandes(date_commande)` (améliore Q3).
+  - `idx_lignes_produit_quantite_prix` sur `lignes_commande(id_produit, quantite, prix_unitaire)` (index couvrant pour Q5).
+- **Testés puis abandonnés (commentés dans `mysql/indexes.sql`) :**
+  - `idx_paiements_statut_date` sur `paiements(statut, date_paiement)` (faible sélectivité : ~85 % de paiements `'ACCEPTE'`).
+  - `idx_commandes_ville` sur `commandes(ville_livraison)` (Q6 agrège l’ensemble des commandes sur 10 villes).
 
-Les résultats détaillés sont enregistrés dans :
+> **Remarque méthodologique :** les paramètres et nombres de lignes retournées n’étaient pas strictement contrôlés entre toutes les exécutions avant et après optimisation. Ces temps doivent donc être interprétés avec prudence.
 
-- `benchmark_mysql.csv` : mesures individuelles.
-- `benchmark_mysql_summary.csv` : statistiques récapitulatives.
+### Stockage MySQL rapporté initialement à 1M commandes
 
-### Analyse
+Mesure initiale issue de `information_schema` (aucun CSV brut associé dans le dépôt) :
+- Données : **247.11 MB**
+- Index : **292.75 MB** (54.23 %)
+- Total : **539.86 MB** (dont `lignes_commande` : ~344.59 MB)
 
-Les résultats montrent des différences importantes selon la complexité des requêtes.
+### Test de charge MySQL à 1M commandes (`benchmark_load_summary.csv`)
 
-- Q2 et Q8 présentent des temps d'exécution très faibles.
-- Q3 bénéficie de l'indexation sur la date des commandes.
-- Q5 reste une requête coûteuse en raison des opérations d'agrégation et de classement sur plusieurs millions de lignes.
-- Q4 et Q6 nécessitent également des traitements importants sur un grand volume de données.
+128 requêtes de lecture (Q1–Q8) exécutées sans aucun échec (Q9 et Q10 exclues) :
 
-## 3. Étude de l'impact des index
+| Utilisateurs simultanés | Requêtes réussies | Échecs | Temps total (s) | Débit (req/s) | Q5 moyen (s) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 0 | 11.789 | 0.679 | 6.633 |
+| 5 | 40 | 0 | 34.425 | 1.162 | 22.212 |
+| 10 | 80 | 0 | 77.973 | 1.026 | 55.020 |
 
-Plusieurs index ont été étudiés afin d'améliorer les performances.
+Aucun test de charge équivalent n’a encore été réalisé pour MongoDB.
 
-### Index ajoutés
+---
 
-```sql
-CREATE INDEX idx_commandes_date
-ON commandes(date_commande);
+## 3. Campagne à 10 000 commandes (`10000_orders/`) — MySQL et MongoDB
 
-CREATE INDEX idx_lignes_produit_quantite_prix
-ON lignes_commande(id_produit, quantite, prix_unitaire);
-```
+Fichiers présents dans `10000_orders/` (tous confirmés à 10 000 commandes) :
+- `benchmark_mysql.csv` / `benchmark_mysql_summary.csv` (20 répétitions, Q1/Q7 = 23 lignes, Q3 = 62 lignes, unité : **secondes**)
+- `mongodb_raw_results.csv` / `mongodb_summary.csv` (3 warmups, 20 répétitions, Q1/Q7 = 15 lignes, Q3 = 197 lignes, unité : **millisecondes**)
+- `mongodb_index_comparison.csv` (comparatif `sans_index` vs `avec_index` pour `references` et `embedded`)
+- `storage_comparison.csv` (mesure du `2026-12-19T17:22:50Z` sur les 3 modèles)
 
-Deux autres index ont été testés puis supprimés après analyse de leur impact :
+### Temps moyens mesurés à 10 000 commandes (ramenés en millisecondes pour lecture)
 
-```sql
-DROP INDEX idx_paiements_statut_date
-ON paiements;
+| Requête | MySQL (ms, `avec index`*) | MongoDB `references` sans index (ms) | MongoDB `references` avec index (ms) | MongoDB `embedded` sans index (ms) | MongoDB `embedded` avec index (ms) |
+|---|---:|---:|---:|---:|---:|
+| Q1 | 1.645 | 6.237 | 1.945 | 11.322 | 2.270 |
+| Q2 | 1.314 | 12.642 | 2.403 | 1.572 | 2.107 |
+| Q3 | 6.045 | 12.191 | 4.948 | 10.835 | 5.657 |
+| Q4 | 7.637 | 11.528 | **20.343** | 14.434 | **21.207** |
+| Q5 | 69.118 | 42.595 | 51.442 | 55.241 | 66.017 |
+| Q6 | 20.526 | 11.785 | 11.612 | 12.389 | 12.723 |
+| Q7 | 1.912 | 6.764 | 3.003 | 7.796 | 2.256 |
+| Q8 | 1.729 | 4.526 | 3.917 | 6.524 | 3.675 |
+| Q9 | 1.402 | 4.822 | 3.751 | 3.808 | 4.569 |
+| Q10 | 2.802 | 10.744 | 11.429 | 10.842 | 12.044 |
 
-DROP INDEX idx_commandes_ville
-ON commandes;
-```
+*\* Les valeurs MySQL de cette table sont converties depuis `benchmark_mysql_summary.csv` (`mean_seconds * 1000`).*
 
-### Observations
+> **Observation clé sur l’indexation MongoDB :** l’index sur `statut`/`date_paiement` dégrade fortement **Q4** (`-76.47 %` en `references` et `-46.92 %` en `embedded`) car ~85 % des paiements ont le statut `'ACCEPTE'` et l’index ne couvre pas le champ `montant`.
 
-- `idx_commandes_date` améliore l'accès aux commandes sur une période donnée.
-- `idx_lignes_produit_quantite_prix` constitue un index couvrant utile pour la requête Q5.
-- L'index sur le statut et la date des paiements n'était pas avantageux pour Q4, car une grande proportion des paiements correspondait au statut recherché.
-- L'index sur la ville de livraison n'améliorait pas Q6, car la requête devait traiter une grande partie des commandes.
+### Comparaison du stockage à 10 000 commandes (`storage_comparison.csv`)
 
-Les décisions ont été prises en examinant les plans d'exécution avec `EXPLAIN ANALYZE` et en comparant les temps observés.
+| Modèle | Moteur | Logique BSON (MiB) | Données disque (MiB) | Index disque (MiB) | Total disque (MiB) | Octets/cmd | Écart vs MySQL |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `mysql` | InnoDB | *(non mesuré)* | 3.7969 | 3.6250 | **7.4219** | 778.24 | 0.00 % |
+| `mongodb_references` | wiredTiger | 5.2974 | 1.7422 | 1.5469 | **3.2891** | 344.88 | -55.68 % |
+| `mongodb_embedded` | wiredTiger | 8.1477 | 2.4805 | 1.1602 | **3.6406** | 381.75 | -50.95 % |
 
-Les mesures avant et après optimisation sont conservées dans :
+> **Biais méthodologique à prendre en compte :** MySQL InnoDB rapporte l’espace alloué **non compressé** (pages 16 KiB), alors que MongoDB WiredTiger rapporte un stockage disque **compressé**. La taille logique BSON non compressée du modèle `embedded` (8.15 MiB) est en réalité **supérieure** à celle du modèle `references` (5.30 MiB) et aux données InnoDB brutes (3.80 MiB).
 
-- `benchmark_mysql_before_indexes.csv`
-- `benchmark_mysql_summary_before_indexes.csv`
+---
 
-**Remarque méthodologique :** les paramètres et le nombre de lignes retournées n'étaient pas strictement identiques dans toutes les exécutions avant et après optimisation. Les comparaisons de temps doivent donc être interprétées avec prudence et ne constituent pas une mesure parfaitement contrôlée de l'effet de chaque index.
+## 4. Limites méthodologiques connues (à corriger avant comparaison finale)
 
-## 4. Analyse de l'espace disque
+1. **Paramètres de requête divergents même à 10k commandes :**
+   - `benchmark_mysql.py` sélectionne le client le plus actif (Q1/Q7 = 23 lignes) et une fenêtre de 8 jours (Q3 = 62 lignes).
+   - `benchmark_mongodb.py` sélectionne le client de la commande `#1` (Q1/Q7 = 15 lignes) et une fenêtre de 30 jours (Q3 = 197 lignes).
+2. **Périmètre de chronométrage différent sur Q9/Q10 :**
+   - `benchmark_mysql.py` mesure uniquement `UPDATE` (Q9) ou `UPDATE + INSERT` (Q10), sans `SELECT FOR UPDATE` ni `COMMIT/ROLLBACK`.
+   - `benchmark_mongodb.py` mesure l’intégralité de `session.with_transaction(...)` sur Q10.
+3. **Unités et répétitions hétérogènes :** secondes / 1 warmup / 10 rép. par défaut côté MySQL vs millisecondes / 3 warmups / 20 rép. côté MongoDB.
+4. **Absence de résultats MongoDB à 1M commandes** et de test de charge concurrente MongoDB.
+5. **Métadonnées matérielles et plans `EXPLAIN` non archivés** dans les CSV.
 
-L'espace occupé par la base de données a été mesuré à partir des informations de `information_schema`.
-
-### Résultats
-
-| Élément | Taille (MB) |
-|---|---:|
-| Données | 247.11 |
-| Index | 292.75 |
-| **Total** | **539.86** |
-
-Les index représentent environ **54,23 %** de l'espace total utilisé.
-
-La table `lignes_commande` est la plus volumineuse, avec environ 344,59 MB, données et index compris.
-
-Cette observation montre que l'indexation peut améliorer les performances de lecture, mais qu'elle entraîne également un coût en espace de stockage.
-
-## 5. Test de charge
-
-Le test de charge est réalisé avec le script `benchmark_load.py`.
-
-Chaque utilisateur simulé exécute les huit requêtes de lecture Q1 à Q8. Les requêtes de modification Q9 et Q10 sont exclues afin de préserver l'état de la base de données.
-
-Trois niveaux de concurrence ont été testés :
-
-- 1 utilisateur simultané ;
-- 5 utilisateurs simultanés ;
-- 10 utilisateurs simultanés.
-
-Commande utilisée :
-
-```powershell
-python .\benchmark\benchmark_load.py
-```
-
-### Résultats globaux
-
-| Utilisateurs simultanés | Requêtes réussies | Échecs | Temps total (s) | Débit (requêtes/s) |
-|---:|---:|---:|---:|---:|
-| 1 | 8 | 0 | 11.789 | 0.679 |
-| 5 | 40 | 0 | 34.425 | 1.162 |
-| 10 | 80 | 0 | 77.973 | 1.026 |
-
-### Analyse
-
-Les 128 requêtes exécutées pendant les trois scénarios ont réussi, sans aucun échec.
-
-Le débit augmente entre 1 et 5 utilisateurs, puis diminue légèrement à 10 utilisateurs. Cela suggère que l'augmentation de la concurrence ne garantit pas une augmentation proportionnelle du débit.
-
-La requête Q5 est particulièrement sensible à la concurrence : son temps moyen observé passe d'environ 6,63 secondes avec un utilisateur à 55,02 secondes avec dix utilisateurs.
-
-Les requêtes Q2 et Q8 restent, quant à elles, très rapides.
-
-Ces résultats caractérisent uniquement les trois scénarios testés. Ils ne permettent pas de déterminer la capacité maximale de MySQL ni son point de saturation.
-
-Les fichiers de résultats sont :
-
-- `benchmark_load.csv` : mesures détaillées des exécutions.
-- `benchmark_load_summary.csv` : statistiques par niveau de concurrence et par requête.
-
-## 6. Conclusion
-
-Les expérimentations montrent que MySQL assure correctement l'exécution des dix requêtes fonctionnelles sur le jeu de données utilisé.
-
-L'optimisation par index améliore certaines opérations, notamment les recherches par date et les agrégations sur les lignes de commande. Cependant, tous les index ne sont pas nécessairement bénéfiques : leur utilité dépend de la sélectivité des colonnes et du plan d'exécution.
-
-Le test de charge confirme que les scénarios étudiés ont été exécutés sans erreur, tout en mettant en évidence une dégradation des performances de certaines requêtes coûteuses lorsque le nombre d'utilisateurs augmente.
-
-Ces résultats constituent la référence SQL pour la comparaison avec les deux architectures MongoDB :
-
-1. MongoDB avec documents référencés.
-2. MongoDB avec documents embarqués.
-
-La comparaison finale devra tenir compte des mêmes volumes de données, des mêmes paramètres de requêtes et de conditions expérimentales aussi proches que possible.
+*(Les scripts de benchmark seront harmonisés lors d’une phase dédiée afin de produire des résultats strictement comparables sur tous les volumes.)*
