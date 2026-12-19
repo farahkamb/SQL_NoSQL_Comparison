@@ -1,0 +1,21 @@
+﻿run_id,orders,model,query,description,without_index_ms,with_index_ms,speedup,gain_percent
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q1,Commandes d'un client,6.236845,1.94471,3.207082,68.819
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q2,Details d'une commande,12.641735,2.402915,5.261,80.9922
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q3,Commandes par periode,12.19093,4.948205,2.463708,59.4108
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q4,Chiffre affaires mensuel,11.528135,20.343145,0.566684,-76.4652
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q5,Top 10 produits,42.59508,51.442435,0.828014,-20.7708
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q6,Statistiques par ville,11.784505,11.612055,1.014851,1.4634
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q7,Paiements d'un client,6.76427,3.003435,2.252178,55.5985
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q8,Stocks en alerte,4.526405,3.91677,1.155647,13.4684
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q9,Modification statut commande,4.82195,3.750995,1.285512,22.21
+62758f7aab2749fda41d9b5de61e17d8,10000,references,Q10,Modification prix et audit,10.74441,11.42903,0.940098,-6.3719
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q1,Commandes d'un client,11.32242,2.27019,4.987433,79.9496
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q2,Details d'une commande,1.572115,2.10702,0.746132,-34.0245
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q3,Commandes par periode,10.8352,5.6566,1.915497,47.7942
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q4,Chiffre affaires mensuel,14.434075,21.20662,0.68064,-46.9205
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q5,Top 10 produits,55.240525,66.017495,0.836756,-19.5092
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q6,Statistiques par ville,12.389355,12.722995,0.973777,-2.693
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q7,Paiements d'un client,7.795765,2.25566,3.45609,71.0656
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q8,Stocks en alerte,6.523525,3.6754,1.774916,43.6593
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q9,Modification statut commande,3.807625,4.568625,0.833429,-19.9862
+62758f7aab2749fda41d9b5de61e17d8,10000,embedded,Q10,Modification prix et audit,10.841955,12.044325,0.900171,-11.09
