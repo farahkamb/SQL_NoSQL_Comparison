@@ -1,0 +1,2 @@
+-- Coller ici le script SQL complet fourni dans le cahier des charges.
+-- Conserver les tables et contraintes d'origine.
