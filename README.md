@@ -15,13 +15,17 @@ Projet universitaire : comparaison de MySQL (SQL) et MongoDB (NoSQL document).
 6. Formuler des recommandations basées sur les mesures.
 
 ## Structure
-- `mysql/` : schéma, génération des données, requêtes et index SQL (`indexes.sql`).
-- `mongodb/` : deux modèles MongoDB (`references` et `embedded`), requêtes et index.
-- `migration/` : extraction, transformation, chargement et validation.
-- `benchmark/` : mesures reproductibles et résultats CSV séparés par volume :
-  - `benchmark/results/10000_orders/` : résultats à **10 000 commandes** (MySQL, MongoDB `references`, MongoDB `embedded`, stockage).
-  - `benchmark/results/1000000_orders/` : résultats MySQL historiques à **1 000 000 commandes** (restaurés depuis le commit `0d92d12`).
-- `reports/` : figures, tableaux et éléments du rapport.
+- `common/` : configuration MySQL centralisée (`mysql_config.py`), évitant toute collision avec le package `mysql-connector-python`.
+- `mysql/` : schéma, génération des données (`--database` optionnel), requêtes Q1–Q10 et index SQL (`indexes.sql`).
+- `mongodb/` : configuration centralisée (`config.py`), deux modèles MongoDB (`references` et `embedded`), requêtes Q1–Q10 et index.
+- `migration/` : extraction, transformation, chargement (`mysql_to_mongodb.py`) et validation (`validate_data.py`).
+- `benchmark/` :
+  - `PROTOCOL.md` : spécification complète du protocole harmonisé v2.0 et dictionnaire des colonnes CSV.
+  - `protocol.py`, `run_protocol.py`, `benchmark_ingestion.py`, `benchmark_storage_v2.py`, `benchmark_explain.py`, `analyze_results.py` : suite harmonisée v2.0.
+  - `benchmark_mysql.py`, `benchmark_load.py`, `benchmark_mongodb.py`, `benchmark_storage.py`, `test_equivalence.py`, `test_updates.py` : scripts historiques conservés et maintenus.
+  - `results/10000_orders/`, `results/100000_orders/`, `results/1000000_orders/` : résultats strictement séparés par volume (`v2_harmonized/` pour les nouvelles mesures, racine de volume intacte pour l'historique v1).
+- `tests/` : tests unitaires de validation technique (`test_phase2_validation.py`, `test_phase3_protocol.py`).
+- `reports/` : tableaux (`tables/`) et figures (`figures/`) générés à partir des mesures réelles.
 
 ## Prérequis
 - Python 3.10+
@@ -42,10 +46,24 @@ pip install -r requirements.txt
 Copier `.env.example` vers `.env` et renseigner les paramètres de connexion. Ne jamais pousser `.env` sur Git.
 
 Variables attendues dans `.env` :
-- MySQL : `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`.
-- MongoDB : `MONGO_URI` et `MONGODB_URI` (même valeur tant que les scripts ne sont pas unifiés), `MONGO_DB_REFERENCES`, `MONGO_DB_EMBEDDED`.
+- MySQL : `MYSQL_HOST`, `MYSQL_PORT` (3306 par défaut si absent/vide), `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` (lus via `common/mysql_config.py`).
+- MongoDB : `MONGO_URI` (prioritaire ; `MONGODB_URI` accepté pour compatibilité, doivent être identiques si les deux sont définies), `MONGO_DB_REFERENCES`, `MONGO_DB_EMBEDDED` (distinctes, validées via `mongodb/config.py`).
 
-> **Attention :** certains scripts MongoDB (`schema_references.py`, `schema_embedded.py`, `indexes.py`, `test_models.py`) lisent uniquement `MONGO_URI` et ignorent `MONGODB_URI` ; la variable historique `MONGODB_DATABASE` n’est utilisée par aucun script.
+## Lancer les tests et benchmarks harmonisés (v2.0)
+```powershell
+# Validation technique (compilation + tests unitaires sans modification des bases)
+python -m compileall -q common mysql mongodb migration benchmark tests
+python -m unittest tests/test_phase2_validation.py tests/test_phase3_protocol.py -v
+
+# Campagne v2.0 (voir benchmark/PROTOCOL.md pour tous les détails)
+python benchmark/benchmark_ingestion.py --orders 10000 --mysql-database ecommerce_10k --seed 42
+python benchmark/run_protocol.py --models mysql,references,embedded --database ecommerce_10k --warmups 3 --repetitions 20 --cache-state warm
+python benchmark/benchmark_storage_v2.py --models mysql,references,embedded --database ecommerce_10k
+python benchmark/benchmark_explain.py --database ecommerce_10k
+python benchmark/analyze_results.py
+```
+
+> **Note de disponibilité MongoDB :** lors de la campagne Phase 4 exécutée dans cet environnement, seul MySQL (`26.10.0`) était actif (`10k`, `100k` et `1M` mesurés réellement). Les benchmarks MongoDB v2.0 (`references` et `embedded`) n'ont **pas** été simulés ; ils sont prêts à être exécutés dès qu'un Replica Set MongoDB est disponible et que `MONGO_URI`, `MONGO_DB_REFERENCES` et `MONGO_DB_EMBEDDED` sont renseignés dans `.env`.
 
 ## Ordre de travail recommandé
 1. Importer et valider le schéma SQL fourni dans `mysql/schema.sql`.

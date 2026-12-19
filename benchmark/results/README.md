@@ -120,4 +120,53 @@ Fichiers présents dans `10000_orders/` (tous confirmés à 10 000 commandes) :
 4. **Absence de résultats MongoDB à 1M commandes** et de test de charge concurrente MongoDB.
 5. **Métadonnées matérielles et plans `EXPLAIN` non archivés** dans les CSV.
 
-*(Les scripts de benchmark seront harmonisés lors d’une phase dédiée afin de produire des résultats strictement comparables sur tous les volumes.)*
+## 5. Campagne harmonisée v2.0 (Phase 4 — `<volume>_orders/v2_harmonized/`)
+
+Exécutée le `2026-12-19` sous **Windows 10 (2 cœurs physiques / 4 logiques, 7.88 GiB RAM, `innodb_buffer_pool_size = 128 MiB`)**, **MySQL 26.10.0 (InnoDB)**, protocole `2.0` (`benchmark/PROTOCOL.md`).
+
+> **Statut MongoDB :** aucun serveur MongoDB local n’était actif dans cet environnement et les variables `MONGO_DB_REFERENCES` / `MONGO_DB_EMBEDDED` n’étaient pas définies dans `.env`. Aucun résultat MongoDB v2.0 n’a donc été généré ni estimé.
+
+### Volumes réellement mesurés (MySQL v2.0)
+
+| Dossier | Base MySQL | Commandes | Lignes cmd | Paiements | Clients | Produits | Warm-ups / Rép. |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `10000_orders/v2_harmonized/` | `ecommerce_10k` (isolée, `seed=42`) | 10 000 | 30 015 | 10 000 | 1 000 | 500 | 3 / 20 |
+| `100000_orders/v2_harmonized/` | `ecommerce_100k` (isolée, `seed=42`) | 100 000 | 300 532 | 100 000 | 1 000 | 500 | 3 / 20 |
+| `1000000_orders/v2_harmonized/` | `ecommerce` (existante, lecture + rollback) | 1 000 000 | 3 002 125 | 1 000 000 | 1 000 | 500 | 2 / 10 |
+
+### Temps moyens MySQL harmonisés v2.0 (millisecondes)
+
+| Requête | 10 000 cmd (ms) | 100 000 cmd (ms) | 1 000 000 cmd (ms) | Index utilisé (`EXPLAIN` JSON 2.1) |
+|---|---:|---:|---:|---|
+| Q1 | 1.621 | 2.244 | 14.997 | `commandes.idx_commandes_client` |
+| Q2 | 1.409 | 0.740 | 1.096 | `lignes_commande.fk_ligne_commande`, `produits.PRIMARY` |
+| Q3 | 1.631 | 7.523 | 44.586 | `commandes.idx_commandes_date` |
+| Q4 | 14.611 | 141.879 | 1 830.174 | Full scan (`~85 %` `ACCEPTE`) |
+| Q5 | 65.571 | 675.926 | 6 077.192 | Couvrant `idx_lignes_produit_quantite_prix` |
+| Q6 | 27.377 | 230.767 | 2 436.533 | Full scan (10 villes) |
+| Q7 | 1.810 | 3.680 | 24.352 | `idx_commandes_client` + `uq_paiement_commande` |
+| Q8 | 1.305 | 1.007 | 0.865 | Full scan `stocks` (500 lignes) + PK |
+| Q9 | 1.326 | 0.664 | 1.093 | PK `commandes` (`UPDATE` + rollback) |
+| Q10 | 5.195 | 4.810 | 4.683 | Transaction complète (`SELECT FOR UPDATE` + `UPDATE` + `INSERT` + rollback) |
+
+> **Constat d’optimisation réel (10k) :** avant `ANALYZE TABLE`, MySQL 26.10.0 estimait `paiements` à `1` ligne dans `ecommerce_10k` et exécutait un scan complet sur Q7 (**52.024 ms**). Après `ANALYZE TABLE`, Q7 est passée à **1.810 ms** (×28.7).
+
+### Stockage MySQL InnoDB (non compressé, v2.0)
+
+| Volume | Données (MiB) | Index (MiB) | Total (MiB) | Part index (%) | Octets / cmd |
+|---|---:|---:|---:|---:|---:|
+| 10 000 | 3.2969 | 5.1250 | 8.4219 | 60.85 % | 883.10 |
+| 100 000 | 26.7969 | 34.1875 | 60.9844 | 56.06 % | 639.47 |
+| 1 000 000 | 247.1094 | 292.7500 | 539.8594 | 54.23 % | 566.08 |
+
+### Ingestion MySQL mesurée par étape (v2.0, `seed=42`)
+
+| Étape | 10 000 cmd (s) | 100 000 cmd (s) |
+|---|---:|---:|
+| `schema_preparation` | 0.513 | 0.385 |
+| `data_generation_and_load` | 4.412 | 31.075 |
+| `index_creation` | 0.402 | 2.389 |
+| `analyze_tables` | *(exécuté ensuite)* | 0.144 |
+| `validation_integrity` | 0.125 | 1.308 |
+
+*(L’intégralité des fichiers CSV bruts, résumés, `storage_details.csv`, `explain_summary.csv`, `explain_plans.json` et `run_metadata.json` est conservée dans chaque dossier `v2_harmonized/`.)*

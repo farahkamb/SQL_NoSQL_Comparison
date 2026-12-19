@@ -1,0 +1,29 @@
+{
+  "environment": {
+    "protocol_version": "2.0",
+    "timestamp_utc": "2026-12-19T18:19:53.971461+00:00",
+    "git_commit": "cab1ce6",
+    "os": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.11.9",
+    "cpu_processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+    "cpu_physical_cores": 2,
+    "cpu_logical_cores": 4,
+    "ram_total_gib": 7.88,
+    "ram_available_gib": 1.04,
+    "disk_total_gib": 237.82,
+    "disk_free_gib": 14.72,
+    "drivers": {
+      "mysql.connector": "26.10.0",
+      "pymongo": "4.20.3",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2"
+    }
+  },
+  "models_status": {
+    "mysql": "MEASURED",
+    "references": "UNAVAILABLE: Variables d'environnement MongoDB manquantes : MONGO_DB_REFERENCES, MONGO_DB_EMBEDDED. Renseigner .env a partir de .env.example.",
+    "embedded": "UNAVAILABLE: Variables d'environnement MongoDB manquantes : MONGO_DB_REFERENCES, MONGO_DB_EMBEDDED. Renseigner .env a partir de .env.example."
+  },
+  "caveat": "MySQL InnoDB rapporte l'espace alloue non compresse (pages 16 KiB). MongoDB WiredTiger rapporte l'espace compresse sur disque (storageSize) et la taille logique BSON non compressee (size). Ne pas comparer directement total_bytes sans mentionner cette difference."
+}

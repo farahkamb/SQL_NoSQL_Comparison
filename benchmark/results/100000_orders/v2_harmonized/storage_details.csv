@@ -1,0 +1,9 @@
+﻿protocol_version,sgbd,model,database,object_name,engine,row_count,logical_bytes,data_bytes,index_bytes,total_bytes,total_mib,compression_note
+2.0,MySQL,mysql,ecommerce_100k,clients,InnoDB,1000,,131072,65536,196608,0.1875,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,categories,InnoDB,20,,16384,16384,32768,0.03125,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,produits,InnoDB,500,,49152,16384,65536,0.0625,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,stocks,InnoDB,500,,49152,0,49152,0.046875,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,commandes,InnoDB,100000,,6832128,7372800,14204928,13.546875,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,lignes_commande,InnoDB,300532,,15220736,25739264,40960000,39.0625,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,paiements,InnoDB,100000,,5783552,2637824,8421376,8.03125,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,audit_prix,InnoDB,0,,16384,0,16384,0.015625,"InnoDB allocated pages (16 KiB, uncompressed)"

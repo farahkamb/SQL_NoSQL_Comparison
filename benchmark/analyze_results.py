@@ -156,6 +156,7 @@ def analyze_v2_ingestion() -> pd.DataFrame | None:
         ("schema_preparation", "Schema"),
         ("data_generation_and_load", "Gen. + Chargement"),
         ("index_creation", "Indexation"),
+        ("analyze_tables", "ANALYZE TABLE"),
         ("validation_integrity", "Validation"),
     ]
     fig, ax = plt.subplots(figsize=(10, 5))

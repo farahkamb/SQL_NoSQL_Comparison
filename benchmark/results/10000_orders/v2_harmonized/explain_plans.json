@@ -1,0 +1,581 @@
+{
+  "environment": {
+    "protocol_version": "2.0",
+    "timestamp_utc": "2026-12-19T18:21:40.621128+00:00",
+    "git_commit": "cab1ce6",
+    "os": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.11.9",
+    "cpu_processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+    "cpu_physical_cores": 2,
+    "cpu_logical_cores": 4,
+    "ram_total_gib": 7.88,
+    "ram_available_gib": 1.51,
+    "disk_total_gib": 237.82,
+    "disk_free_gib": 14.74,
+    "drivers": {
+      "mysql.connector": "26.10.0",
+      "pymongo": "4.20.3",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2"
+    }
+  },
+  "mysql": {
+    "_parameters": "{\"ancien_prix\": \"2913.96\", \"ancien_statut\": \"EXPEDIEE\", \"date_debut\": \"2025-12-24 21:24:17\", \"date_fin\": \"2026-01-01 21:24:17\", \"id_client\": 264, \"id_commande\": 1, \"id_produit\": 1, \"nouveau_prix\": \"2913.97\", \"nouveau_statut\": \"ANNULEE\", \"strategy\": \"deterministic_v2\"}",
+    "Q1": {
+      "explain_json": {
+        "query": "/* select#1 */ select `c`.`id_commande` AS `id_commande`,`c`.`date_commande` AS `date_commande`,`c`.`statut` AS `statut`,`c`.`montant_total` AS `montant_total`,`c`.`ville_livraison` AS `ville_livraison` from `ecommerce_10k`.`commandes` `c` where (`c`.`id_client` = 264) order by `c`.`date_commande` desc",
+        "query_plan": {
+          "inputs": [
+            {
+              "alias": "c",
+              "covering": false,
+              "operation": "Index lookup on c using idx_commandes_client (id_client = 264)",
+              "index_name": "idx_commandes_client",
+              "table_name": "commandes",
+              "access_type": "index",
+              "key_columns": [
+                "id_client"
+              ],
+              "schema_name": "ecommerce_10k",
+              "used_columns": [
+                "id_commande",
+                "id_client",
+                "date_commande",
+                "statut",
+                "montant_total",
+                "ville_livraison"
+              ],
+              "estimated_rows": 23.0,
+              "lookup_condition": "id_client = 264",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "const"
+              ],
+              "estimated_total_cost": 8.05
+            }
+          ],
+          "operation": "Sort: c.date_commande DESC",
+          "access_type": "sort",
+          "sort_fields": [
+            "c.date_commande DESC"
+          ],
+          "estimated_rows": 23.0,
+          "estimated_total_cost": 8.05
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: c.date_commande DESC  (cost=8.05 rows=23) (actual time=0.119..0.125 rows=23 loops=1)\n    -> Index lookup on c using idx_commandes_client (id_client = 264)  (cost=8.05 rows=23) (actual time=0.0513..0.0862 rows=23 loops=1)\n"
+    },
+    "Q2": {
+      "explain_json": {
+        "query": "/* select#1 */ select '1' AS `id_commande`,'2024-12-06 17:06:06' AS `date_commande`,'EXPEDIEE' AS `statut`,'Client 0022' AS `nom_client`,'client0022@example.com' AS `email`,'Marrakech' AS `ville_livraison`,`p`.`nom` AS `nom_produit`,`l`.`quantite` AS `quantite`,`l`.`prix_unitaire` AS `prix_unitaire`,(`l`.`quantite` * `l`.`prix_unitaire`) AS `sous_total`,'WALLET' AS `mode_paiement`,'28723.03' AS `montant_paiement`,'ACCEPTE' AS `statut_paiement` from `ecommerce_10k`.`commandes` `c` join `ecommerce_10k`.`clients` `cl` join `ecommerce_10k`.`lignes_commande` `l` join `ecommerce_10k`.`produits` `p` left join `ecommerce_10k`.`paiements` `pa` on(multiple equal(1, `l`.`id_commande`, '1')) where ((`p`.`id_produit` = `l`.`id_produit`) and (`l`.`id_commande` = 1))",
+        "query_plan": {
+          "inputs": [
+            {
+              "alias": "l",
+              "covering": false,
+              "operation": "Index lookup on l using fk_ligne_commande (id_commande = 1)",
+              "index_name": "fk_ligne_commande",
+              "table_name": "lignes_commande",
+              "access_type": "index",
+              "key_columns": [
+                "id_commande"
+              ],
+              "schema_name": "ecommerce_10k",
+              "used_columns": [
+                "id_commande",
+                "id_produit",
+                "quantite",
+                "prix_unitaire"
+              ],
+              "estimated_rows": 3.0,
+              "lookup_condition": "id_commande = 1",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "const"
+              ],
+              "estimated_total_cost": 1.05
+            },
+            {
+              "alias": "p",
+              "covering": false,
+              "operation": "Single-row index lookup on p using PRIMARY (id_produit = l.id_produit)",
+              "index_name": "PRIMARY",
+              "table_name": "produits",
+              "access_type": "index",
+              "key_columns": [
+                "id_produit"
+              ],
+              "schema_name": "ecommerce_10k",
+              "used_columns": [
+                "id_produit",
+                "nom"
+              ],
+              "estimated_rows": 1.0,
+              "lookup_condition": "id_produit = l.id_produit",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "ecommerce_10k.l.id_produit"
+              ],
+              "estimated_total_cost": 0.2833333333333333
+            }
+          ],
+          "join_type": "inner join",
+          "operation": "Nested loop inner join",
+          "access_type": "join",
+          "estimated_rows": 3.0,
+          "join_algorithm": "nested_loop",
+          "estimated_total_cost": 2.1
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Nested loop inner join  (cost=2.1 rows=3) (actual time=0.0195..0.0268 rows=3 loops=1)\n    -> Index lookup on l using fk_ligne_commande (id_commande = 1)  (cost=1.05 rows=3) (actual time=0.0125..0.0145 rows=3 loops=1)\n    -> Single-row index lookup on p using PRIMARY (id_produit = l.id_produit)  (cost=0.283 rows=1) (actual time=0.00337..0.00337 rows=1 loops=3)\n"
+    },
+    "Q3": {
+      "explain_json": {
+        "query": "/* select#1 */ select `ecommerce_10k`.`commandes`.`id_commande` AS `id_commande`,`ecommerce_10k`.`commandes`.`id_client` AS `id_client`,`ecommerce_10k`.`commandes`.`date_commande` AS `date_commande`,`ecommerce_10k`.`commandes`.`statut` AS `statut`,`ecommerce_10k`.`commandes`.`montant_total` AS `montant_total`,`ecommerce_10k`.`commandes`.`ville_livraison` AS `ville_livraison` from `ecommerce_10k`.`commandes` where ((`ecommerce_10k`.`commandes`.`date_commande` >= TIMESTAMP'2025-12-24 21:24:17') and (`ecommerce_10k`.`commandes`.`date_commande` < TIMESTAMP'2026-01-01 21:24:17')) order by `ecommerce_10k`.`commandes`.`date_commande`",
+        "query_plan": {
+          "ranges": [
+            "('2025-12-24 21:24:17' <= date_commande < '2026-01-01 21:24:17')"
+          ],
+          "covering": false,
+          "operation": "Index range scan on commandes using idx_commandes_date over ('2025-12-24 21:24:17' <= date_commande < '2026-01-01 21:24:17'), with index condition: ((commandes.date_commande >= TIMESTAMP'2025-12-24 21:24:17') and (commandes.date_commande < TIMESTAMP'2026-01-01 21:24:17'))",
+          "index_name": "idx_commandes_date",
+          "table_name": "commandes",
+          "access_type": "index",
+          "key_columns": [
+            "date_commande"
+          ],
+          "schema_name": "ecommerce_10k",
+          "used_columns": [
+            "id_commande",
+            "id_client",
+            "date_commande",
+            "statut",
+            "montant_total",
+            "ville_livraison"
+          ],
+          "estimated_rows": 62.0,
+          "index_access_type": "index_range_scan",
+          "estimated_total_cost": 28.16,
+          "pushed_index_condition": "((commandes.date_commande >= TIMESTAMP'2025-12-24 21:24:17') and (commandes.date_commande < TIMESTAMP'2026-01-01 21:24:17'))"
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Index range scan on commandes using idx_commandes_date over ('2025-12-24 21:24:17' <= date_commande < '2026-01-01 21:24:17'), with index condition: ((commandes.date_commande >= TIMESTAMP'2025-12-24 21:24:17') and (commandes.date_commande < TIMESTAMP'2026-01-01 21:24:17'))  (cost=28.2 rows=62) (actual time=0.0563..0.196 rows=62 loops=1)\n"
+    },
+    "Q4": {
+      "explain_json": {
+        "query": "/* select#1 */ select year(`ecommerce_10k`.`paiements`.`date_paiement`) AS `annee`,month(`ecommerce_10k`.`paiements`.`date_paiement`) AS `mois`,count(0) AS `nombre_paiements`,sum(`ecommerce_10k`.`paiements`.`montant`) AS `chiffre_affaires` from `ecommerce_10k`.`paiements` where (`ecommerce_10k`.`paiements`.`statut` = 'ACCEPTE') group by year(`ecommerce_10k`.`paiements`.`date_paiement`),month(`ecommerce_10k`.`paiements`.`date_paiement`) order by `annee`,`mois`",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "operation": "Table scan on paiements",
+                          "table_name": "paiements",
+                          "access_type": "table",
+                          "schema_name": "ecommerce_10k",
+                          "used_columns": [
+                            "id_paiement",
+                            "date_paiement",
+                            "montant",
+                            "statut"
+                          ],
+                          "estimated_rows": 9952.0,
+                          "estimated_total_cost": 1003.45
+                        }
+                      ],
+                      "condition": "(paiements.statut = 'ACCEPTE')",
+                      "operation": "Filter: (paiements.statut = 'ACCEPTE')",
+                      "access_type": "filter",
+                      "estimated_rows": 3317.333432197571,
+                      "filter_columns": [
+                        "ecommerce_10k.paiements.statut"
+                      ],
+                      "estimated_total_cost": 1003.45
+                    }
+                  ],
+                  "operation": "Aggregate using temporary table",
+                  "access_type": "temp_table_aggregate"
+                }
+              ],
+              "operation": "Table scan on <temporary>",
+              "table_name": "<temporary>",
+              "access_type": "table"
+            }
+          ],
+          "operation": "Sort: annee, mois",
+          "access_type": "sort",
+          "sort_fields": [
+            "annee",
+            "mois"
+          ]
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: annee, mois  (actual time=16.2..16.2 rows=49 loops=1)\n    -> Table scan on <temporary>  (actual time=16.1..16.1 rows=49 loops=1)\n        -> Aggregate using temporary table  (actual time=16.1..16.1 rows=49 loops=1)\n            -> Filter: (paiements.statut = 'ACCEPTE')  (cost=1003 rows=3317) (actual time=0.27..7.79 rows=8469 loops=1)\n                -> Table scan on paiements  (cost=1003 rows=9952) (actual time=0.267..3.36 rows=10000 loops=1)\n"
+    },
+    "Q5": {
+      "explain_json": {
+        "query": "/* select#1 */ select `p`.`id_produit` AS `id_produit`,`p`.`nom` AS `nom_produit`,sum(`l`.`quantite`) AS `quantite_vendue`,sum((`l`.`quantite` * `l`.`prix_unitaire`)) AS `chiffre_affaires` from `ecommerce_10k`.`lignes_commande` `l` join `ecommerce_10k`.`produits` `p` where (`l`.`id_produit` = `p`.`id_produit`) group by `p`.`id_produit`,`p`.`nom` order by `quantite_vendue` desc,`p`.`id_produit` limit 10",
+        "query_plan": {
+          "limit": 10,
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "inputs": [
+                            {
+                              "alias": "p",
+                              "operation": "Table scan on p",
+                              "table_name": "produits",
+                              "access_type": "table",
+                              "schema_name": "ecommerce_10k",
+                              "used_columns": [
+                                "id_produit",
+                                "nom"
+                              ],
+                              "estimated_rows": 500.0,
+                              "estimated_total_cost": 50.75
+                            },
+                            {
+                              "alias": "l",
+                              "covering": true,
+                              "operation": "Covering index lookup on l using idx_lignes_produit_quantite_prix (id_produit = p.id_produit)",
+                              "index_name": "idx_lignes_produit_quantite_prix",
+                              "table_name": "lignes_commande",
+                              "access_type": "index",
+                              "key_columns": [
+                                "id_produit"
+                              ],
+                              "schema_name": "ecommerce_10k",
+                              "used_columns": [
+                                "id_ligne",
+                                "id_produit",
+                                "quantite",
+                                "prix_unitaire"
+                              ],
+                              "estimated_rows": 60.60599899291992,
+                              "lookup_condition": "id_produit = p.id_produit",
+                              "index_access_type": "index_lookup",
+                              "lookup_references": [
+                                "ecommerce_10k.p.id_produit"
+                              ],
+                              "estimated_total_cost": 0.296615412178746
+                            }
+                          ],
+                          "join_type": "inner join",
+                          "operation": "Nested loop inner join",
+                          "access_type": "join",
+                          "estimated_rows": 30302.99949645996,
+                          "join_algorithm": "nested_loop",
+                          "estimated_total_cost": 3223.297055836077
+                        }
+                      ],
+                      "operation": "Aggregate using temporary table",
+                      "access_type": "temp_table_aggregate"
+                    }
+                  ],
+                  "operation": "Table scan on <temporary>",
+                  "table_name": "<temporary>",
+                  "access_type": "table"
+                }
+              ],
+              "operation": "Sort: quantite_vendue DESC, p.id_produit, limit input to 10 row(s) per chunk",
+              "access_type": "sort",
+              "sort_fields": [
+                "quantite_vendue DESC",
+                "p.id_produit"
+              ],
+              "per_chunk_limit": 10
+            }
+          ],
+          "operation": "Limit: 10 row(s)",
+          "access_type": "limit",
+          "limit_offset": 0
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Limit: 10 row(s)  (actual time=67.8..67.8 rows=10 loops=1)\n    -> Sort: quantite_vendue DESC, p.id_produit, limit input to 10 row(s) per chunk  (actual time=67.8..67.8 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=67.5..67.6 rows=500 loops=1)\n            -> Aggregate using temporary table  (actual time=67.5..67.5 rows=500 loops=1)\n                -> Nested loop inner join  (cost=3223 rows=30303) (actual time=0.0513..22.7 rows=30015 loops=1)\n                    -> Table scan on p  (cost=50.8 rows=500) (actual time=0.0271..0.289 rows=500 loops=1)\n                    -> Covering index lookup on l using idx_lignes_produit_quantite_prix (id_produit = p.id_produit)  (cost=0.297 rows=60.6) (actual time=0.023..0.0402 rows=60 loops=500)\n"
+    },
+    "Q6": {
+      "explain_json": {
+        "query": "/* select#1 */ select `ecommerce_10k`.`commandes`.`ville_livraison` AS `ville_livraison`,count(0) AS `nombre_commandes`,sum((case when (`ecommerce_10k`.`commandes`.`statut` in ('PAYEE','EXPEDIEE','LIVREE')) then `ecommerce_10k`.`commandes`.`montant_total` else 0 end)) AS `chiffre_affaires`,avg((case when (`ecommerce_10k`.`commandes`.`statut` in ('PAYEE','EXPEDIEE','LIVREE')) then `ecommerce_10k`.`commandes`.`montant_total` end)) AS `panier_moyen` from `ecommerce_10k`.`commandes` group by `ecommerce_10k`.`commandes`.`ville_livraison` order by `nombre_commandes` desc",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "operation": "Table scan on commandes",
+                      "table_name": "commandes",
+                      "access_type": "table",
+                      "schema_name": "ecommerce_10k",
+                      "used_columns": [
+                        "id_commande",
+                        "statut",
+                        "montant_total",
+                        "ville_livraison"
+                      ],
+                      "estimated_rows": 10099.0,
+                      "estimated_total_cost": 1034.15
+                    }
+                  ],
+                  "operation": "Aggregate using temporary table",
+                  "access_type": "temp_table_aggregate"
+                }
+              ],
+              "operation": "Table scan on <temporary>",
+              "table_name": "<temporary>",
+              "access_type": "table"
+            }
+          ],
+          "operation": "Sort: nombre_commandes DESC",
+          "access_type": "sort",
+          "sort_fields": [
+            "nombre_commandes DESC"
+          ]
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: nombre_commandes DESC  (actual time=28.1..28.1 rows=10 loops=1)\n    -> Table scan on <temporary>  (actual time=28.1..28.1 rows=10 loops=1)\n        -> Aggregate using temporary table  (actual time=28.1..28.1 rows=10 loops=1)\n            -> Table scan on commandes  (cost=1034 rows=10099) (actual time=0.356..5.17 rows=10000 loops=1)\n"
+    },
+    "Q7": {
+      "explain_json": {
+        "query": "/* select#1 */ select `pa`.`id_paiement` AS `id_paiement`,`pa`.`id_commande` AS `id_commande`,`c`.`date_commande` AS `date_commande`,`pa`.`date_paiement` AS `date_paiement`,`pa`.`mode_paiement` AS `mode_paiement`,`pa`.`montant` AS `montant`,`pa`.`statut` AS `statut` from `ecommerce_10k`.`paiements` `pa` join `ecommerce_10k`.`commandes` `c` where ((`pa`.`id_commande` = `c`.`id_commande`) and (`c`.`id_client` = 264)) order by `pa`.`date_paiement` desc",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "alias": "c",
+                      "covering": false,
+                      "operation": "Index lookup on c using idx_commandes_client (id_client = 264)",
+                      "index_name": "idx_commandes_client",
+                      "table_name": "commandes",
+                      "access_type": "index",
+                      "key_columns": [
+                        "id_client"
+                      ],
+                      "schema_name": "ecommerce_10k",
+                      "used_columns": [
+                        "id_commande",
+                        "id_client",
+                        "date_commande"
+                      ],
+                      "estimated_rows": 23.0,
+                      "lookup_condition": "id_client = 264",
+                      "index_access_type": "index_lookup",
+                      "lookup_references": [
+                        "const"
+                      ],
+                      "estimated_total_cost": 8.05
+                    },
+                    {
+                      "alias": "pa",
+                      "covering": false,
+                      "operation": "Single-row index lookup on pa using uq_paiement_commande (id_commande = c.id_commande)",
+                      "index_name": "uq_paiement_commande",
+                      "table_name": "paiements",
+                      "access_type": "index",
+                      "key_columns": [
+                        "id_commande"
+                      ],
+                      "schema_name": "ecommerce_10k",
+                      "used_columns": [
+                        "id_paiement",
+                        "id_commande",
+                        "date_paiement",
+                        "mode_paiement",
+                        "montant",
+                        "statut"
+                      ],
+                      "estimated_rows": 1.0,
+                      "lookup_condition": "id_commande = c.id_commande",
+                      "index_access_type": "index_lookup",
+                      "lookup_references": [
+                        "ecommerce_10k.c.id_commande"
+                      ],
+                      "estimated_total_cost": 0.2543478260869565
+                    }
+                  ],
+                  "join_type": "inner join",
+                  "operation": "Nested loop inner join",
+                  "access_type": "join",
+                  "estimated_rows": 23.0,
+                  "join_algorithm": "nested_loop",
+                  "estimated_total_cost": 16.1
+                }
+              ],
+              "operation": "Stream results",
+              "access_type": "stream",
+              "estimated_rows": 23.0,
+              "estimated_total_cost": 16.1
+            }
+          ],
+          "operation": "Sort: pa.date_paiement DESC",
+          "access_type": "sort",
+          "sort_fields": [
+            "pa.date_paiement DESC"
+          ]
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: pa.date_paiement DESC  (actual time=0.257..0.259 rows=23 loops=1)\n    -> Stream results  (cost=16.1 rows=23) (actual time=0.0968..0.226 rows=23 loops=1)\n        -> Nested loop inner join  (cost=16.1 rows=23) (actual time=0.0901..0.196 rows=23 loops=1)\n            -> Index lookup on c using idx_commandes_client (id_client = 264)  (cost=8.05 rows=23) (actual time=0.0771..0.0821 rows=23 loops=1)\n            -> Single-row index lookup on pa using uq_paiement_commande (id_commande = c.id_commande)  (cost=0.254 rows=1) (actual time=0.00462..0.00465 rows=1 loops=23)\n"
+    },
+    "Q8": {
+      "explain_json": {
+        "query": "/* select#1 */ select `p`.`id_produit` AS `id_produit`,`p`.`nom` AS `nom_produit`,`cat`.`libelle` AS `categorie`,`s`.`quantite` AS `quantite`,`s`.`seuil_alerte` AS `seuil_alerte` from `ecommerce_10k`.`stocks` `s` join `ecommerce_10k`.`produits` `p` join `ecommerce_10k`.`categories` `cat` where ((`p`.`id_produit` = `s`.`id_produit`) and (`cat`.`id_categorie` = `p`.`id_categorie`) and (`s`.`quantite` <= `s`.`seuil_alerte`)) order by `s`.`quantite`",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "alias": "s",
+                          "operation": "Table scan on s",
+                          "table_name": "stocks",
+                          "access_type": "table",
+                          "schema_name": "ecommerce_10k",
+                          "used_columns": [
+                            "id_produit",
+                            "quantite",
+                            "seuil_alerte"
+                          ],
+                          "estimated_rows": 500.0,
+                          "estimated_total_cost": 50.75
+                        }
+                      ],
+                      "condition": "(s.quantite <= s.seuil_alerte)",
+                      "operation": "Filter: (s.quantite <= s.seuil_alerte)",
+                      "access_type": "filter",
+                      "estimated_rows": 500.0,
+                      "filter_columns": [
+                        "s.quantite",
+                        "s.seuil_alerte"
+                      ],
+                      "estimated_total_cost": 50.75
+                    }
+                  ],
+                  "operation": "Sort: s.quantite",
+                  "access_type": "sort",
+                  "sort_fields": [
+                    "s.quantite"
+                  ],
+                  "estimated_rows": 500.0,
+                  "estimated_total_cost": 50.75
+                },
+                {
+                  "alias": "p",
+                  "covering": false,
+                  "operation": "Single-row index lookup on p using PRIMARY (id_produit = s.id_produit)",
+                  "index_name": "PRIMARY",
+                  "table_name": "produits",
+                  "access_type": "index",
+                  "key_columns": [
+                    "id_produit"
+                  ],
+                  "schema_name": "ecommerce_10k",
+                  "used_columns": [
+                    "id_produit",
+                    "id_categorie",
+                    "nom"
+                  ],
+                  "estimated_rows": 1.0,
+                  "lookup_condition": "id_produit = s.id_produit",
+                  "index_access_type": "index_lookup",
+                  "lookup_references": [
+                    "ecommerce_10k.s.id_produit"
+                  ],
+                  "estimated_total_cost": 0.25060006001595897
+                }
+              ],
+              "join_type": "inner join",
+              "operation": "Nested loop inner join",
+              "access_type": "join",
+              "estimated_rows": 500.0,
+              "join_algorithm": "nested_loop",
+              "estimated_total_cost": 142.41249930858612
+            },
+            {
+              "alias": "cat",
+              "covering": false,
+              "operation": "Single-row index lookup on cat using PRIMARY (id_categorie = p.id_categorie)",
+              "index_name": "PRIMARY",
+              "table_name": "categories",
+              "access_type": "index",
+              "key_columns": [
+                "id_categorie"
+              ],
+              "schema_name": "ecommerce_10k",
+              "used_columns": [
+                "id_categorie",
+                "libelle"
+              ],
+              "estimated_rows": 1.0,
+              "lookup_condition": "id_categorie = p.id_categorie",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "ecommerce_10k.p.id_categorie"
+              ],
+              "estimated_total_cost": 0.25060006001595897
+            }
+          ],
+          "join_type": "inner join",
+          "operation": "Nested loop inner join",
+          "access_type": "join",
+          "estimated_rows": 500.0,
+          "join_algorithm": "nested_loop",
+          "estimated_total_cost": 234.07499861717224
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Nested loop inner join  (cost=234 rows=500) (actual time=0.259..0.324 rows=22 loops=1)\n    -> Nested loop inner join  (cost=142 rows=500) (actual time=0.254..0.294 rows=22 loops=1)\n        -> Sort: s.quantite  (cost=50.8 rows=500) (actual time=0.244..0.246 rows=22 loops=1)\n            -> Filter: (s.quantite <= s.seuil_alerte)  (cost=50.8 rows=500) (actual time=0.13..0.225 rows=22 loops=1)\n                -> Table scan on s  (cost=50.8 rows=500) (actual time=0.127..0.194 rows=500 loops=1)\n        -> Single-row index lookup on p using PRIMARY (id_produit = s.id_produit)  (cost=0.251 rows=1) (actual time=0.00194..0.00196 rows=1 loops=22)\n    -> Single-row index lookup on cat using PRIMARY (id_categorie = p.id_categorie)  (cost=0.251 rows=1) (actual time=0.00114..0.00115 rows=1 loops=22)\n"
+    },
+    "Q9": {
+      "explain_json": {
+        "query": "update `ecommerce_10k`.`commandes` set `ecommerce_10k`.`commandes`.`statut` = 'ANNULEE' where (`ecommerce_10k`.`commandes`.`id_commande` = 1)",
+        "query_plan": {
+          "operation": "<not executable by iterator executor>"
+        },
+        "query_type": "update",
+        "json_schema_version": "2.1"
+      }
+    },
+    "Q10": {
+      "explain_json": {
+        "query": "update `ecommerce_10k`.`produits` set `ecommerce_10k`.`produits`.`prix` = 2913.97 where (`ecommerce_10k`.`produits`.`id_produit` = 1)",
+        "query_plan": {
+          "operation": "<not executable by iterator executor>"
+        },
+        "query_type": "update",
+        "json_schema_version": "2.1"
+      }
+    }
+  },
+  "mongodb_note": "Executer avec MongoDB actif pour ajouter explain('executionStats') des pipelines references et embedded."
+}

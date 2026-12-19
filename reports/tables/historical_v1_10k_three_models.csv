@@ -1,0 +1,11 @@
+﻿protocol,volume_orders,query_id,mysql_mean_ms,mongo_ref_with_idx_mean_ms,mongo_emb_with_idx_mean_ms
+v1_historical_non_harmonized,10000,Q1,1.645,1.945,2.27
+v1_historical_non_harmonized,10000,Q2,1.314,2.403,2.107
+v1_historical_non_harmonized,10000,Q3,6.045,4.948,5.657
+v1_historical_non_harmonized,10000,Q4,7.637,20.343,21.207
+v1_historical_non_harmonized,10000,Q5,69.118,51.442,66.017
+v1_historical_non_harmonized,10000,Q6,20.526,11.612,12.723
+v1_historical_non_harmonized,10000,Q7,1.912,3.003,2.256
+v1_historical_non_harmonized,10000,Q8,1.729,3.917,3.675
+v1_historical_non_harmonized,10000,Q9,1.402,3.751,4.569
+v1_historical_non_harmonized,10000,Q10,2.802,11.429,12.044

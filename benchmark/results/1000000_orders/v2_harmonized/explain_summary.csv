@@ -1,0 +1,11 @@
+﻿protocol_version,sgbd,model,database,volume_orders,query_id,access_types,indexes_used,has_full_scan,estimated_rows_product,actual_exec_time_ms,actual_rows_returned,notes
+2.0,MySQL,mysql,ecommerce,1000000,Q1,commandes:index_lookup,commandes.idx_commandes_client,False,1144,7.32,1144,
+2.0,MySQL,mysql,ecommerce,1000000,Q2,lignes_commande:index_lookup; produits:index_lookup,lignes_commande.fk_ligne_commande; produits.PRIMARY,False,2,1.57,2,
+2.0,MySQL,mysql,ecommerce,1000000,Q3,commandes:index_range_scan,commandes.idx_commandes_date,False,4796,20.7,4796,
+2.0,MySQL,mysql,ecommerce,1000000,Q4,paiements:table,NONE,True,997194,1652.0,49,
+2.0,MySQL,mysql,ecommerce,1000000,Q5,produits:table; lignes_commande:index_lookup,lignes_commande.idx_lignes_produit_quantite_prix,True,2987500,5967.0,10,
+2.0,MySQL,mysql,ecommerce,1000000,Q6,commandes:table,NONE,True,996622,2262.0,10,
+2.0,MySQL,mysql,ecommerce,1000000,Q7,commandes:index_lookup; paiements:index_lookup,commandes.idx_commandes_client; paiements.uq_paiement_commande,False,1144,625.0,1144,
+2.0,MySQL,mysql,ecommerce,1000000,Q8,stocks:table; produits:index_lookup; categories:index_lookup,produits.PRIMARY; categories.PRIMARY,True,500,2.34,22,
+2.0,MySQL,mysql,ecommerce,1000000,Q9,,NONE,False,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MySQL,mysql,ecommerce,1000000,Q10,,NONE,False,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)

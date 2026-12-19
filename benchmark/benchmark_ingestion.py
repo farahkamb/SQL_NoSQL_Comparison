@@ -268,8 +268,26 @@ def main() -> int:
         )
         print(f"      Termine en {dur:.3f} s")
 
+        # 3b. Actualisation des statistiques de l'optimiseur InnoDB
+        print("[4/5] Actualisation des statistiques optimiseur (ANALYZE TABLE)...")
+        t0 = time.perf_counter_ns()
+        cur = conn.cursor()
+        for table in ALL_TABLES:
+            cur.execute(f"ANALYZE TABLE `{table}`")
+            cur.fetchall()
+        cur.close()
+        dur = (time.perf_counter_ns() - t0) / 1e9
+        record(
+            "analyze_tables",
+            dur,
+            "SUCCESS",
+            len(ALL_TABLES),
+            "Refresh InnoDB optimizer statistics after bulk load",
+        )
+        print(f"      Termine en {dur:.3f} s")
+
         # 4. Validation de l'integrite
-        print("[4/4] Validation des comptages, relations et montants financiers...")
+        print("[5/5] Validation des comptages, relations et montants financiers...")
         t0 = time.perf_counter_ns()
         counts, orphans, amounts_ok = _validate_mysql_integrity(conn)
         dur = (time.perf_counter_ns() - t0) / 1e9

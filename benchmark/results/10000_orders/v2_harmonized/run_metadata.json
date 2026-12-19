@@ -1,0 +1,160 @@
+{
+  "run_id": "73cd6529cdbb",
+  "environment": {
+    "protocol_version": "2.0",
+    "timestamp_utc": "2026-12-19T18:21:34.117912+00:00",
+    "git_commit": "cab1ce6",
+    "os": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.11.9",
+    "cpu_processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+    "cpu_physical_cores": 2,
+    "cpu_logical_cores": 4,
+    "ram_total_gib": 7.88,
+    "ram_available_gib": 1.5,
+    "disk_total_gib": 237.82,
+    "disk_free_gib": 14.74,
+    "drivers": {
+      "mysql.connector": "26.10.0",
+      "pymongo": "4.20.3",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2"
+    }
+  },
+  "requested_models": [
+    "mysql",
+    "references",
+    "embedded"
+  ],
+  "queries": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q8",
+    "Q9",
+    "Q10"
+  ],
+  "warmups": 3,
+  "repetitions": 20,
+  "cache_state": "warm",
+  "index_scenario": "with_indexes",
+  "timing_scope": {
+    "Q1_to_Q8": "perf_counter_ns including full result materialization (fetchall/list)",
+    "Q9": "atomic UPDATE single statement (MySQL rollback / MongoDB restore outside timer)",
+    "Q10_mysql": "full transaction (BEGIN + SELECT FOR UPDATE + UPDATE + INSERT + ROLLBACK)",
+    "Q10_mongo": "full session.with_transaction (find + update + find_last_audit + insert); restore outside timer"
+  },
+  "models_status": {
+    "mysql": {
+      "status": "READY"
+    },
+    "references": {
+      "status": "UNAVAILABLE",
+      "reason": "Variables d'environnement MongoDB manquantes : MONGO_DB_REFERENCES, MONGO_DB_EMBEDDED. Renseigner .env a partir de .env.example."
+    },
+    "embedded": {
+      "status": "UNAVAILABLE",
+      "reason": "Variables d'environnement MongoDB manquantes : MONGO_DB_REFERENCES, MONGO_DB_EMBEDDED. Renseigner .env a partir de .env.example."
+    }
+  },
+  "record_counts": {
+    "mysql": {
+      "clients": 1000,
+      "categories": 20,
+      "produits": 500,
+      "stocks": 500,
+      "commandes": 10000,
+      "lignes_commande": 30015,
+      "paiements": 10000,
+      "audit_prix": 0
+    }
+  },
+  "indexes": {
+    "mysql": {
+      "clients": {
+        "PRIMARY": [
+          "id_client"
+        ],
+        "email": [
+          "email"
+        ]
+      },
+      "categories": {
+        "PRIMARY": [
+          "id_categorie"
+        ],
+        "libelle": [
+          "libelle"
+        ]
+      },
+      "produits": {
+        "PRIMARY": [
+          "id_produit"
+        ],
+        "fk_produit_categorie": [
+          "id_categorie"
+        ]
+      },
+      "stocks": {
+        "PRIMARY": [
+          "id_produit"
+        ]
+      },
+      "commandes": {
+        "PRIMARY": [
+          "id_commande"
+        ],
+        "idx_commandes_client": [
+          "id_client"
+        ],
+        "idx_commandes_date": [
+          "date_commande"
+        ]
+      },
+      "lignes_commande": {
+        "PRIMARY": [
+          "id_ligne"
+        ],
+        "fk_ligne_commande": [
+          "id_commande"
+        ],
+        "idx_lignes_produit": [
+          "id_produit"
+        ],
+        "idx_lignes_produit_quantite_prix": [
+          "id_produit",
+          "quantite",
+          "prix_unitaire"
+        ]
+      },
+      "paiements": {
+        "PRIMARY": [
+          "id_paiement"
+        ],
+        "uq_paiement_commande": [
+          "id_commande"
+        ]
+      },
+      "audit_prix": {
+        "PRIMARY": [
+          "id_audit"
+        ]
+      }
+    }
+  },
+  "server_info": {
+    "mysql": {
+      "database": "ecommerce_10k",
+      "version": "26.10.0",
+      "innodb_buffer_pool_size_bytes": 134217728
+    }
+  },
+  "equivalence_checks": {},
+  "volume_orders": 10000,
+  "parameters": "{\"ancien_prix\": \"2913.96\", \"ancien_statut\": \"EXPEDIEE\", \"date_debut\": \"2025-12-24 21:24:17\", \"date_fin\": \"2026-01-01 21:24:17\", \"id_client\": 264, \"id_commande\": 1, \"id_produit\": 1, \"nouveau_prix\": \"2913.97\", \"nouveau_statut\": \"ANNULEE\", \"strategy\": \"deterministic_v2\"}",
+  "total_errors": 0
+}

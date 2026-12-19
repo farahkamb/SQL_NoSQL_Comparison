@@ -1,0 +1,5 @@
+﻿protocol_version,volume_orders,seed,batch_size,sgbd,model,database,stage,duration_seconds,duration_ms,status,rows_processed,notes
+2.0,10000,42,1000,MySQL,mysql,ecommerce_10k,schema_preparation,0.513154,513.154,SUCCESS,8,mysql/schema.sql
+2.0,10000,42,1000,MySQL,mysql,ecommerce_10k,data_generation_and_load,4.412182,4412.182,SUCCESS,10000,Python generation + MySQL INSERT combined; lignes_commande=30015
+2.0,10000,42,1000,MySQL,mysql,ecommerce_10k,index_creation,0.40172,401.719,SUCCESS,2,idx_commandes_date + idx_lignes_produit_quantite_prix
+2.0,10000,42,1000,MySQL,mysql,ecommerce_10k,validation_integrity,0.125312,125.312,SUCCESS,52035,orphans=0; amounts_equal=True

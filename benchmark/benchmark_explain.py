@@ -52,7 +52,9 @@ _ANALYZE_TIME_RE = re.compile(r"actual time=([0-9.]+)\.\.([0-9.]+)\s+rows=([0-9]
 
 
 def _walk_mysql_plan(node: Any, access_types: list[str], indexes: list[str], est_rows: list[int]) -> None:
+    """Extrait les acces, index et lignes estimees pour MySQL 8.0 et MySQL 26.x (schema JSON 2.1)."""
     if isinstance(node, dict):
+        # Format MySQL 8.0 (query_block -> table)
         if "table" in node and isinstance(node["table"], dict):
             t = node["table"]
             at = t.get("access_type")
@@ -63,6 +65,21 @@ def _walk_mysql_plan(node: Any, access_types: list[str], indexes: list[str], est
                 indexes.append(f"{t.get('table_name', '?')}.{key}")
             if "rows_examined_per_scan" in t:
                 est_rows.append(int(t["rows_examined_per_scan"]))
+
+        # Format MySQL 26.x (json_schema_version 2.1 -> query_plan / inputs)
+        if "table_name" in node and "access_type" in node:
+            tname = str(node.get("table_name", "?"))
+            if tname != "<temporary>":
+                at = str(node.get("access_type", "?"))
+                idx_at = node.get("index_access_type")
+                label = f"{tname}:{idx_at or at}"
+                access_types.append(label)
+                idx_name = node.get("index_name")
+                if idx_name:
+                    indexes.append(f"{tname}.{idx_name}")
+                if "estimated_rows" in node and node["estimated_rows"] is not None:
+                    est_rows.append(max(1, int(round(float(node["estimated_rows"])))))
+
         for v in node.values():
             _walk_mysql_plan(v, access_types, indexes, est_rows)
     elif isinstance(node, list):
@@ -101,7 +118,10 @@ def collect_mysql_explains(conn, database: str, run_analyze: bool = True) -> tup
             indexes: list[str] = []
             est_rows: list[int] = []
             _walk_mysql_plan(plan_obj, access_types, indexes, est_rows)
-            has_all = any(at.endswith(":ALL") for at in access_types)
+            has_all = any(
+                at.endswith(":ALL") or at.endswith(":table")
+                for at in access_types
+            )
             est_product = 1
             for r in est_rows:
                 est_product *= max(1, r)
@@ -169,7 +189,10 @@ def collect_mysql_explains(conn, database: str, run_analyze: bool = True) -> tup
                 "query_id": q,
                 "access_types": "; ".join(access_types),
                 "indexes_used": "; ".join(indexes) if indexes else "NONE",
-                "has_full_scan": any(at.endswith(":ALL") for at in access_types),
+                "has_full_scan": any(
+                    at.endswith(":ALL") or at.endswith(":table")
+                    for at in access_types
+                ),
                 "estimated_rows_product": est_rows[0] if est_rows else "",
                 "actual_exec_time_ms": "",
                 "actual_rows_returned": "",

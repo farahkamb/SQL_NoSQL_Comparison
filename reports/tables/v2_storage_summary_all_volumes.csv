@@ -1,0 +1,4 @@
+﻿protocol_version,sgbd,model,database,engine,volume_orders,object_count,total_records,logical_bytes,data_bytes,index_bytes,total_bytes,logical_mib,data_mib,index_mib,total_mib,index_share_percent,bytes_per_order,compression_note
+2.0,MySQL,mysql,ecommerce_10k,InnoDB,10000,8,52035,,3457024,5373952,8830976,,3.296875,5.125,8.421875,60.85,883.0976,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,InnoDB,100000,8,502552,,28098560,35848192,63946752,,26.796875,34.1875,60.984375,56.06,639.4675,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce,InnoDB,1000000,8,5004145,,259112960,306970624,566083584,,247.109375,292.75,539.859375,54.23,566.0836,"InnoDB allocated pages (16 KiB, uncompressed)"
