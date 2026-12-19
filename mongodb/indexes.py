@@ -46,21 +46,15 @@ INDEXES_REFERENCES = [
     ),
 
     (
+        "commandes",
+        [("date_commande", ASCENDING)],
+        "idx_commandes_date"
+    ),
+
+    (
         "lignes_commande",
         [("id_commande", ASCENDING)],
         "idx_lignes_commande"
-    ),
-
-    (
-        "lignes_commande",
-        [("id_produit", ASCENDING)],
-        "idx_lignes_produit"
-    ),
-
-    (
-        "commandes",
-        [("statut", ASCENDING)],
-        "idx_commandes_statut"
     ),
 
     (
@@ -92,17 +86,8 @@ INDEXES_EMBEDDED = [
 
     (
         "commandes",
-        [
-            ("lignes_commande.id_produit", ASCENDING),
-            ("statut", ASCENDING)
-        ],
-        "idx_emb_produit_statut"
-    ),
-
-    (
-        "commandes",
-        [("statut", ASCENDING)],
-        "idx_emb_statut"
+        [("date_commande", ASCENDING)],
+        "idx_emb_date"
     ),
 
     (
@@ -114,7 +99,6 @@ INDEXES_EMBEDDED = [
         "idx_emb_paiement_statut_date"
     )
 ]
-
 
 # ==========================================
 # 4. Creation des index

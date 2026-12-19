@@ -1,21 +1,22 @@
-
 import os
 from pathlib import Path
+from datetime import timedelta
 from pprint import pprint
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
-
-# ==========================================
-# 1. Configuration
-# ==========================================
+try:
+    from .queries_common import q9, q10
+except ImportError:
+    from queries_common import q9, q10
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 
-MONGO_URI = os.getenv(
-    "MONGO_URI",
-    "mongodb://localhost:27017"
+MONGO_URI = (
+    os.getenv("MONGODB_URI")
+    or os.getenv("MONGO_URI")
+    or "mongodb://localhost:27017"
 )
 
 DB_NAME = os.getenv(
@@ -26,320 +27,240 @@ DB_NAME = os.getenv(
 SOLD_STATUS = ["PAYEE", "EXPEDIEE", "LIVREE"]
 
 
-# ==========================================
-# Q1 - Rechercher un client par ID
-# ==========================================
+# Q1 - Commandes d'un client
 
 def q1(db, id_client):
-
-    return db.clients.find_one({
-        "_id": id_client
-    })
-
-
-# ==========================================
-# Q2 - Commandes d'un client
-# ==========================================
-
-def q2(db, id_client):
-
     return list(db.commandes.aggregate([
-        {
-            "$match": {
-                "client.id_client": id_client
-            }
-        },
-        {
-            "$project": {
-                "_id": 1,
-                "id_client": "$client.id_client",
-                "date_commande": 1,
-                "statut": 1,
-                "montant_total": 1,
-                "ville_livraison": 1
-            }
-        },
-        {
-            "$sort": {
-                "date_commande": -1,
-                "_id": 1
-            }
-        }
+        {"$match": {"client.id_client": id_client}},
+        {"$sort": {"date_commande": -1}},
+        {"$project": {
+            "_id": 0,
+            "id_commande": "$_id",
+            "date_commande": 1,
+            "statut": 1,
+            "montant_total": 1,
+            "ville_livraison": 1
+        }}
     ]))
 
 
-# ==========================================
-# Q3 - Details complets d'une commande
-# ==========================================
+# Q2 - Details complets d'une commande
 
-def q3(db, id_commande):
-
-    document = db.commandes.find_one({
-        "_id": id_commande
-    })
-
-    if document is None:
-        return []
-
-    document["lignes_commande"].sort(
-        key=lambda ligne: ligne["id_ligne"]
-    )
-
-    return [document]
-
-
-# ==========================================
-# Q4 - Clients ayant achete un produit
-# ==========================================
-
-def q4(db, id_produit):
-
+def q2(db, id_commande):
     return list(db.commandes.aggregate([
-        {
-            "$match": {
-                "lignes_commande.id_produit": id_produit,
-                "statut": {"$in": SOLD_STATUS}
+        {"$match": {"_id": id_commande}},
+        {"$unwind": "$lignes_commande"},
+        {"$project": {
+            "_id": 0,
+            "id_commande": "$_id",
+            "date_commande": 1,
+            "statut": 1,
+            "nom_client": "$client.nom",
+            "email": "$client.email",
+            "ville_livraison": 1,
+            "nom_produit": "$lignes_commande.nom_produit",
+            "quantite": "$lignes_commande.quantite",
+            "prix_unitaire": "$lignes_commande.prix_unitaire",
+            "sous_total": {
+                "$multiply": [
+                    "$lignes_commande.quantite",
+                    "$lignes_commande.prix_unitaire"
+                ]
+            },
+            "mode_paiement": {
+                "$ifNull": ["$paiement.mode_paiement", None]
+            },
+            "montant_paiement": {
+                "$ifNull": ["$paiement.montant", None]
+            },
+            "statut_paiement": {
+                "$ifNull": ["$paiement.statut", None]
             }
-        },
-        {
-            "$group": {
-                "_id": "$client.id_client",
-                "nom": {"$first": "$client.nom"},
-                "email": {"$first": "$client.email"}
-            }
-        },
-        {
-            "$project": {
-                "_id": 0,
-                "id_client": "$_id",
-                "nom": 1,
-                "email": 1
-            }
-        },
-        {
-            "$sort": {"id_client": 1}
-        }
+        }}
     ]))
 
 
-# ==========================================
-# Q5 - Chiffre d'affaires encaisse
-# ==========================================
+# Q3 - Commandes entre deux dates
+
+def q3(db, date_debut, date_fin):
+    return list(db.commandes.aggregate([
+        {"$match": {
+            "date_commande": {
+                "$gte": date_debut,
+                "$lt": date_fin
+            }
+        }},
+        {"$sort": {"date_commande": 1}},
+        {"$project": {
+            "_id": 0,
+            "id_commande": "$_id",
+            "id_client": "$client.id_client",
+            "date_commande": 1,
+            "statut": 1,
+            "montant_total": 1,
+            "ville_livraison": 1
+        }}
+    ]))
+
+
+# Q4 - Chiffre d'affaires mensuel
+
+def q4(db):
+    return list(db.commandes.aggregate([
+        {"$match": {"paiement.statut": "ACCEPTE"}},
+        {"$group": {
+            "_id": {
+                "annee": {"$year": "$paiement.date_paiement"},
+                "mois": {"$month": "$paiement.date_paiement"}
+            },
+            "nombre_paiements": {"$sum": 1},
+            "chiffre_affaires": {
+                "$sum": "$paiement.montant"
+            }
+        }},
+        {"$project": {
+            "_id": 0,
+            "annee": "$_id.annee",
+            "mois": "$_id.mois",
+            "nombre_paiements": 1,
+            "chiffre_affaires": 1
+        }},
+        {"$sort": {"annee": 1, "mois": 1}}
+    ]))
+
+
+# Q5 - Top 10 des produits les plus vendus
 
 def q5(db):
-
     return list(db.commandes.aggregate([
-        {
-            "$match": {
-                "paiement.statut": "ACCEPTE"
-            }
-        },
-        {
-            "$group": {
-                "_id": None,
-                "chiffre_affaires": {
-                    "$sum": "$paiement.montant"
+        {"$unwind": "$lignes_commande"},
+        {"$group": {
+            "_id": "$lignes_commande.id_produit",
+            "nom_produit": {
+                "$first": "$lignes_commande.nom_produit"
+            },
+            "quantite_vendue": {
+                "$sum": "$lignes_commande.quantite"
+            },
+            "chiffre_affaires": {
+                "$sum": {
+                    "$multiply": [
+                        "$lignes_commande.quantite",
+                        "$lignes_commande.prix_unitaire"
+                    ]
                 }
             }
-        },
-        {
-            "$project": {"_id": 0}
-        }
+        }},
+        {"$sort": {
+            "quantite_vendue": -1,
+            "_id": 1
+        }},
+        {"$limit": 10},
+        {"$project": {
+            "_id": 0,
+            "id_produit": "$_id",
+            "nom_produit": 1,
+            "quantite_vendue": 1,
+            "chiffre_affaires": 1
+        }}
     ]))
 
 
-# ==========================================
-# Q6 - Chiffre d'affaires mensuel
-# ==========================================
+# Q6 - Commandes et chiffre d'affaires par ville
 
 def q6(db):
-
     return list(db.commandes.aggregate([
-        {
-            "$match": {
-                "paiement.statut": "ACCEPTE"
-            }
-        },
-        {
-            "$group": {
-                "_id": {
-                    "$dateToString": {
-                        "format": "%Y-%m",
-                        "date": "$paiement.date_paiement"
-                    }
-                },
-                "chiffre_affaires": {
-                    "$sum": "$paiement.montant"
+        {"$group": {
+            "_id": "$ville_livraison",
+            "nombre_commandes": {"$sum": 1},
+            "chiffre_affaires": {
+                "$sum": {
+                    "$cond": [
+                        {"$in": ["$statut", SOLD_STATUS]},
+                        "$montant_total",
+                        0
+                    ]
+                }
+            },
+            "panier_moyen": {
+                "$avg": {
+                    "$cond": [
+                        {"$in": ["$statut", SOLD_STATUS]},
+                        "$montant_total",
+                        None
+                    ]
                 }
             }
-        },
-        {
-            "$project": {
-                "_id": 0,
-                "mois": "$_id",
-                "chiffre_affaires": 1
-            }
-        },
-        {
-            "$sort": {"mois": 1}
-        }
+        }},
+        {"$project": {
+            "_id": 0,
+            "ville_livraison": "$_id",
+            "nombre_commandes": 1,
+            "chiffre_affaires": 1,
+            "panier_moyen": 1
+        }},
+        {"$sort": {"nombre_commandes": -1}}
     ]))
 
 
-# ==========================================
-# Q7 - Top 10 des produits les plus vendus
-# ==========================================
+# Q7 - Historique des paiements d'un client
 
-def q7(db):
-
+def q7(db, id_client):
     return list(db.commandes.aggregate([
-        {
-            "$match": {
-                "statut": {"$in": SOLD_STATUS}
-            }
-        },
-        {
-            "$unwind": "$lignes_commande"
-        },
-        {
-            "$group": {
-                "_id": "$lignes_commande.id_produit",
-                "nom": {
-                    "$first": "$lignes_commande.nom_produit"
-                },
-                "quantite_vendue": {
-                    "$sum": "$lignes_commande.quantite"
-                }
-            }
-        },
-        {
-            "$sort": {
-                "quantite_vendue": -1,
-                "_id": 1
-            }
-        },
-        {
-            "$limit": 10
-        },
-        {
-            "$project": {
-                "_id": 0,
-                "id_produit": "$_id",
-                "nom": 1,
-                "quantite_vendue": 1
-            }
-        }
+        {"$match": {
+            "client.id_client": id_client,
+            "paiement": {"$type": "object"}
+        }},
+        {"$project": {
+            "_id": 0,
+            "id_paiement": "$paiement.id_paiement",
+            "id_commande": "$_id",
+            "date_commande": 1,
+            "date_paiement": "$paiement.date_paiement",
+            "mode_paiement": "$paiement.mode_paiement",
+            "montant": "$paiement.montant",
+            "statut": "$paiement.statut"
+        }},
+        {"$sort": {"date_paiement": -1}}
     ]))
 
 
-# ==========================================
-# Q8 - Top 10 des meilleurs clients
-# ==========================================
+# Q8 - Produits en stock faible
 
 def q8(db):
-
-    return list(db.commandes.aggregate([
-        {
-            "$match": {
-                "paiement.statut": "ACCEPTE"
+    return list(db.produits.aggregate([
+        {"$match": {
+            "stock": {"$type": "object"},
+            "$expr": {
+                "$lte": [
+                    "$stock.quantite",
+                    "$stock.seuil_alerte"
+                ]
             }
-        },
-        {
-            "$group": {
-                "_id": "$client.id_client",
-                "nom": {"$first": "$client.nom"},
-                "total_depense": {
-                    "$sum": "$paiement.montant"
-                }
-            }
-        },
-        {
-            "$sort": {
-                "total_depense": -1,
-                "_id": 1
-            }
-        },
-        {
-            "$limit": 10
-        },
-        {
-            "$project": {
-                "_id": 0,
-                "id_client": "$_id",
-                "nom": 1,
-                "total_depense": 1
-            }
-        }
+        }},
+        {"$lookup": {
+            "from": "categories",
+            "localField": "id_categorie",
+            "foreignField": "_id",
+            "as": "categorie"
+        }},
+        {"$unwind": "$categorie"},
+        {"$project": {
+            "_id": 0,
+            "id_produit": "$_id",
+            "nom_produit": "$nom",
+            "categorie": "$categorie.libelle",
+            "quantite": "$stock.quantite",
+            "seuil_alerte": "$stock.seuil_alerte"
+        }},
+        {"$sort": {"quantite": 1}}
     ]))
 
 
-# ==========================================
-# Q9 - Modifier le statut d'une commande
-# ==========================================
-
-def q9(db, id_commande, nouveau_statut):
-
-    result = db.commandes.update_one(
-        {"_id": id_commande},
-        {"$set": {"statut": nouveau_statut}}
-    )
-
-    return {
-        "matched": result.matched_count,
-        "modified": result.modified_count
-    }
+# Q9 et Q10 importees depuis queries_common.py
 
 
-# ==========================================
-# Q10 - Modifier la ville d'un client
-# ==========================================
-
-def q10(db, id_client, nouvelle_ville):
-
-    # Modification du client principal
-
-    result_client = db.clients.update_one(
-        {"_id": id_client},
-        {"$set": {"ville": nouvelle_ville}}
-    )
-
-    # Synchronisation des copies imbriquees
-
-    result_commandes = db.commandes.update_many(
-        {"client.id_client": id_client},
-        {
-            "$set": {
-                "client.ville": nouvelle_ville
-            }
-        }
-    )
-
-    return {
-        "matched": result_client.matched_count,
-        "modified": result_client.modified_count,
-        "commandes_matched":
-            result_commandes.matched_count,
-        "commandes_modified":
-            result_commandes.modified_count
-    }
-
-
-# ==========================================
-# 2. Affichage des resultats
-# ==========================================
-
-def afficher(titre, resultat):
-
-    print("\n" + "=" * 60)
-    print(titre)
-    print("=" * 60)
-
-    pprint(resultat, sort_dicts=False)
-
-
-# ==========================================
-# 3. Execution des dix requetes
-# ==========================================
+# Test des requetes de lecture
 
 def main():
 
@@ -353,117 +274,44 @@ def main():
         db = client[DB_NAME]
 
         print("Connexion MongoDB reussie")
-        print(f"Base : {DB_NAME}")
+        print(f"Base : {db.name}")
 
-        # Verification des donnees de test
+        commande = db.commandes.find_one()
 
-        client_test = db.clients.find_one({
-            "_id": 1,
-            "email": "sara@example.com"
-        })
+        if commande is None:
+            raise RuntimeError("Aucune commande trouvee")
 
-        commande_test = db.commandes.find_one({
-            "_id": 3,
-            "client.id_client": 1
-        })
+        id_client = commande["client"]["id_client"]
+        id_commande = commande["_id"]
 
-        if not client_test or not commande_test:
-            raise RuntimeError(
-                "Donnees de la tache 4 introuvables."
-            )
+        date_debut = commande["date_commande"]
+        date_fin = date_debut + timedelta(days=30)
 
-        # Lectures et agregations
+        tests = [
+            ("Q1 - Commandes client", q1, (id_client,)),
+            ("Q2 - Details commande", q2, (id_commande,)),
+            ("Q3 - Commandes par date", q3,
+             (date_debut, date_fin)),
+            ("Q4 - CA mensuel", q4, ()),
+            ("Q5 - Top 10 produits", q5, ()),
+            ("Q6 - CA par ville", q6, ()),
+            ("Q7 - Historique paiements", q7, (id_client,)),
+            ("Q8 - Stock faible", q8, ())
+        ]
 
-        afficher("Q1 - Recherche client", q1(db, 1))
+        for titre, fonction, arguments in tests:
 
-        afficher("Q2 - Commandes du client", q2(db, 1))
+            resultat = fonction(db, *arguments)
 
-        afficher("Q3 - Details commande", q3(db, 1))
-
-        afficher("Q4 - Clients par produit", q4(db, 1))
-
-        afficher("Q5 - Chiffre d'affaires", q5(db))
-
-        afficher("Q6 - Chiffre d'affaires mensuel", q6(db))
-
-        afficher("Q7 - Top 10 produits", q7(db))
-
-        afficher("Q8 - Top 10 clients", q8(db))
-
-        # Sauvegarde des valeurs initiales
-
-        ancien_statut = commande_test["statut"]
-        ancienne_ville = client_test["ville"]
-
-        anciennes_commandes = list(
-            db.commandes.find(
-                {"client.id_client": 1},
-                {"client.ville": 1}
-            )
-        )
-
-        try:
-
-            afficher(
-                "Q9 - Modification du statut",
-                q9(db, 3, "ANNULEE")
-            )
-
-            afficher(
-                "Verification Q9",
-                db.commandes.find_one(
-                    {"_id": 3},
-                    {"statut": 1}
-                )
-            )
-
-            afficher(
-                "Q10 - Modification de la ville",
-                q10(db, 1, "Tanger")
-            )
-
-            afficher(
-                "Verification client",
-                db.clients.find_one(
-                    {"_id": 1},
-                    {"ville": 1}
-                )
-            )
-
-            afficher(
-                "Verification copies imbriquees",
-                list(db.commandes.find(
-                    {"client.id_client": 1},
-                    {"client.ville": 1}
-                ))
-            )
-
-        finally:
-
-            # Restauration des donnees initiales
-
-            q9(db, 3, ancien_statut)
-
-            db.clients.update_one(
-                {"_id": 1},
-                {"$set": {"ville": ancienne_ville}}
-            )
-
-            for commande in anciennes_commandes:
-
-                db.commandes.update_one(
-                    {"_id": commande["_id"]},
-                    {
-                        "$set": {
-                            "client.ville":
-                                commande["client"]["ville"]
-                        }
-                    }
-                )
+            print("\n" + "=" * 60)
+            print(titre)
+            print(f"Nombre de resultats : {len(resultat)}")
+            pprint(resultat[:3])
+            print("[OK] Requete executee")
 
         print("\n" + "=" * 60)
-        print("LES 10 REQUETES ONT ETE EXECUTEES")
-        print("DONNEES INITIALES RESTAUREES")
+        print("LES 8 REQUETES DE LECTURE SONT EXECUTEES")
+        print("AUCUNE DONNEE MODIFIEE")
         print("=" * 60)
 
 
