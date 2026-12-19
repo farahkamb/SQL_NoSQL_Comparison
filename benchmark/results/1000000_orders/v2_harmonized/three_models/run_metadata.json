@@ -1,0 +1,372 @@
+{
+  "run_id": "49e03cd3f081",
+  "environment": {
+    "protocol_version": "2.0",
+    "timestamp_utc": "2026-12-19T20:35:54.290308+00:00",
+    "git_commit": "37efcca",
+    "os": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.11.9",
+    "cpu_processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+    "cpu_physical_cores": 2,
+    "cpu_logical_cores": 4,
+    "ram_total_gib": 7.88,
+    "ram_available_gib": 1.4,
+    "disk_total_gib": 237.82,
+    "disk_free_gib": 11.35,
+    "drivers": {
+      "mysql.connector": "26.10.0",
+      "pymongo": "4.20.3",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2"
+    }
+  },
+  "requested_models": [
+    "mysql",
+    "references",
+    "embedded"
+  ],
+  "queries": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q8",
+    "Q9",
+    "Q10"
+  ],
+  "warmups": 2,
+  "repetitions": 10,
+  "cache_state": "warm",
+  "index_scenario": "with_indexes",
+  "timing_scope": {
+    "Q1_to_Q8": "perf_counter_ns including full result materialization (fetchall/list)",
+    "Q9": "atomic UPDATE single statement (MySQL rollback / MongoDB restore outside timer)",
+    "Q10_mysql": "full transaction (BEGIN + SELECT FOR UPDATE + UPDATE + INSERT + ROLLBACK)",
+    "Q10_mongo": "full session.with_transaction (find + update + find_last_audit + insert); restore outside timer"
+  },
+  "models_status": {
+    "mysql": {
+      "status": "READY"
+    },
+    "references": {
+      "status": "READY",
+      "database": "ecommerce_ref_1m"
+    },
+    "embedded": {
+      "status": "READY",
+      "database": "ecommerce_emb_1m"
+    }
+  },
+  "record_counts": {
+    "mysql": {
+      "clients": 1000,
+      "categories": 20,
+      "produits": 500,
+      "stocks": 500,
+      "commandes": 1000000,
+      "lignes_commande": 3002125,
+      "paiements": 1000000,
+      "audit_prix": 0
+    },
+    "references": {
+      "clients": 1000,
+      "categories": 20,
+      "produits": 500,
+      "stocks": 500,
+      "commandes": 1000000,
+      "lignes_commande": 3002125,
+      "paiements": 1000000,
+      "audit_prix": 0
+    },
+    "embedded": {
+      "clients": 1000,
+      "categories": 20,
+      "produits": 500,
+      "commandes": 1000000,
+      "audit_prix": 0
+    }
+  },
+  "indexes": {
+    "mysql": {
+      "clients": {
+        "PRIMARY": [
+          "id_client"
+        ],
+        "email": [
+          "email"
+        ]
+      },
+      "categories": {
+        "PRIMARY": [
+          "id_categorie"
+        ],
+        "libelle": [
+          "libelle"
+        ]
+      },
+      "produits": {
+        "PRIMARY": [
+          "id_produit"
+        ],
+        "fk_produit_categorie": [
+          "id_categorie"
+        ]
+      },
+      "stocks": {
+        "PRIMARY": [
+          "id_produit"
+        ]
+      },
+      "commandes": {
+        "PRIMARY": [
+          "id_commande"
+        ],
+        "idx_commandes_client": [
+          "id_client"
+        ],
+        "idx_commandes_date": [
+          "date_commande"
+        ]
+      },
+      "lignes_commande": {
+        "PRIMARY": [
+          "id_ligne"
+        ],
+        "fk_ligne_commande": [
+          "id_commande"
+        ],
+        "idx_lignes_produit": [
+          "id_produit"
+        ],
+        "idx_lignes_produit_quantite_prix": [
+          "id_produit",
+          "quantite",
+          "prix_unitaire"
+        ]
+      },
+      "paiements": {
+        "PRIMARY": [
+          "id_paiement"
+        ],
+        "uq_paiement_commande": [
+          "id_commande"
+        ]
+      },
+      "audit_prix": {
+        "PRIMARY": [
+          "id_audit"
+        ]
+      }
+    },
+    "references": {
+      "clients": {
+        "_id_": [
+          "_id"
+        ],
+        "uq_clients_email": [
+          "email"
+        ]
+      },
+      "categories": {
+        "_id_": [
+          "_id"
+        ],
+        "uq_categories_libelle": [
+          "libelle"
+        ]
+      },
+      "produits": {
+        "_id_": [
+          "_id"
+        ]
+      },
+      "stocks": {
+        "_id_": [
+          "_id"
+        ]
+      },
+      "commandes": {
+        "_id_": [
+          "_id"
+        ],
+        "idx_commandes_client_date": [
+          "id_client",
+          "date_commande",
+          "_id"
+        ],
+        "idx_commandes_date": [
+          "date_commande"
+        ]
+      },
+      "lignes_commande": {
+        "_id_": [
+          "_id"
+        ],
+        "idx_lignes_commande": [
+          "id_commande"
+        ]
+      },
+      "paiements": {
+        "_id_": [
+          "_id"
+        ],
+        "uq_paiement_commande": [
+          "id_commande"
+        ],
+        "idx_paiements_statut_date": [
+          "statut",
+          "date_paiement"
+        ]
+      },
+      "audit_prix": {
+        "_id_": [
+          "_id"
+        ]
+      }
+    },
+    "embedded": {
+      "clients": {
+        "_id_": [
+          "_id"
+        ],
+        "uq_clients_email": [
+          "email"
+        ]
+      },
+      "categories": {
+        "_id_": [
+          "_id"
+        ],
+        "uq_categories_libelle": [
+          "libelle"
+        ]
+      },
+      "produits": {
+        "_id_": [
+          "_id"
+        ]
+      },
+      "commandes": {
+        "_id_": [
+          "_id"
+        ],
+        "uq_paiement_id": [
+          "paiement.id_paiement"
+        ],
+        "uq_ligne_id": [
+          "lignes_commande.id_ligne"
+        ],
+        "idx_emb_client_date": [
+          "client.id_client",
+          "date_commande",
+          "_id"
+        ],
+        "idx_emb_date": [
+          "date_commande"
+        ],
+        "idx_emb_paiement_statut_date": [
+          "paiement.statut",
+          "paiement.date_paiement"
+        ]
+      },
+      "audit_prix": {
+        "_id_": [
+          "_id"
+        ]
+      }
+    }
+  },
+  "server_info": {
+    "mysql": {
+      "database": "ecommerce",
+      "version": "26.10.0",
+      "innodb_buffer_pool_size_bytes": 134217728
+    },
+    "mongodb": {
+      "version": "7.0.14",
+      "is_replica_set": true,
+      "replica_set_name": "rs0"
+    }
+  },
+  "equivalence_checks": {
+    "Q1": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 1144,
+        "references": 1144,
+        "embedded": 1144
+      }
+    },
+    "Q2": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 2,
+        "references": 2,
+        "embedded": 2
+      }
+    },
+    "Q3": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 4796,
+        "references": 4796,
+        "embedded": 4796
+      }
+    },
+    "Q4": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 49,
+        "references": 49,
+        "embedded": 49
+      }
+    },
+    "Q5": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 10,
+        "references": 10,
+        "embedded": 10
+      }
+    },
+    "Q6": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 10,
+        "references": 10,
+        "embedded": 10
+      }
+    },
+    "Q7": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 1144,
+        "references": 1144,
+        "embedded": 1144
+      }
+    },
+    "Q8": {
+      "equal": true,
+      "reference_model": "mysql",
+      "row_counts": {
+        "mysql": 22,
+        "references": 22,
+        "embedded": 22
+      }
+    }
+  },
+  "volume_orders": 1000000,
+  "parameters": "{\"ancien_prix\": \"2913.96\", \"ancien_statut\": \"EN_ATTENTE\", \"date_debut\": \"2025-12-24 23:56:41\", \"date_fin\": \"2026-01-01 23:56:41\", \"id_client\": 295, \"id_commande\": 1, \"id_produit\": 1, \"nouveau_prix\": \"2913.97\", \"nouveau_statut\": \"ANNULEE\", \"strategy\": \"deterministic_v2\"}",
+  "total_errors": 0
+}

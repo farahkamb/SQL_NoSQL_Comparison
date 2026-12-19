@@ -1,0 +1,31 @@
+{
+  "mysql_database": "ecommerce",
+  "db_references": "ecommerce_ref_1m",
+  "db_embedded": "ecommerce_emb_1m",
+  "validation_scope": "full_counts_relations_amounts + stratified_1000_order_sample",
+  "source_counts": {
+    "clients": 1000,
+    "categories": 20,
+    "produits": 500,
+    "stocks": 500,
+    "commandes": 1000000,
+    "lignes_commande": 3002125,
+    "paiements": 1000000,
+    "audit_prix": 0
+  },
+  "checks": {
+    "Comptages": true,
+    "Integrite relationnelle (MySQL)": true,
+    "Montants financiers (3 modeles)": true,
+    "Echantillon 1000 commandes references": true,
+    "Echantillon 1000 commandes embedded": true
+  },
+  "error_counts": {
+    "relation_errors": 0,
+    "amount_errors": 0,
+    "sample_ref_errors": 0,
+    "sample_emb_errors": 0
+  },
+  "duration_seconds": 66.644578,
+  "all_passed": true
+}

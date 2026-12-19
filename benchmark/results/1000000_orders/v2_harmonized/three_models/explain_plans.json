@@ -1,0 +1,3761 @@
+{
+  "environment": {
+    "protocol_version": "2.0",
+    "timestamp_utc": "2026-12-19T21:33:28.103730+00:00",
+    "git_commit": "37efcca",
+    "os": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.11.9",
+    "cpu_processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+    "cpu_physical_cores": 2,
+    "cpu_logical_cores": 4,
+    "ram_total_gib": 7.88,
+    "ram_available_gib": 0.6,
+    "disk_total_gib": 237.82,
+    "disk_free_gib": 10.56,
+    "drivers": {
+      "mysql.connector": "26.10.0",
+      "pymongo": "4.20.3",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2"
+    }
+  },
+  "mysql": {
+    "_parameters": "{\"ancien_prix\": \"2913.96\", \"ancien_statut\": \"EN_ATTENTE\", \"date_debut\": \"2025-12-24 23:56:41\", \"date_fin\": \"2026-01-01 23:56:41\", \"id_client\": 295, \"id_commande\": 1, \"id_produit\": 1, \"nouveau_prix\": \"2913.97\", \"nouveau_statut\": \"ANNULEE\", \"strategy\": \"deterministic_v2\"}",
+    "Q1": {
+      "explain_json": {
+        "query": "/* select#1 */ select `c`.`id_commande` AS `id_commande`,`c`.`date_commande` AS `date_commande`,`c`.`statut` AS `statut`,`c`.`montant_total` AS `montant_total`,`c`.`ville_livraison` AS `ville_livraison` from `ecommerce`.`commandes` `c` where (`c`.`id_client` = 295) order by `c`.`date_commande` desc",
+        "query_plan": {
+          "inputs": [
+            {
+              "alias": "c",
+              "covering": false,
+              "operation": "Index lookup on c using idx_commandes_client (id_client = 295)",
+              "index_name": "idx_commandes_client",
+              "table_name": "commandes",
+              "access_type": "index",
+              "key_columns": [
+                "id_client"
+              ],
+              "schema_name": "ecommerce",
+              "used_columns": [
+                "id_commande",
+                "id_client",
+                "date_commande",
+                "statut",
+                "montant_total",
+                "ville_livraison"
+              ],
+              "estimated_rows": 1144.0,
+              "lookup_condition": "id_client = 295",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "const"
+              ],
+              "estimated_total_cost": 404.738202247191
+            }
+          ],
+          "operation": "Sort: c.date_commande DESC",
+          "access_type": "sort",
+          "sort_fields": [
+            "c.date_commande DESC"
+          ],
+          "estimated_rows": 1144.0,
+          "estimated_total_cost": 404.738202247191
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: c.date_commande DESC  (cost=405 rows=1144) (actual time=310..310 rows=1144 loops=1)\n    -> Index lookup on c using idx_commandes_client (id_client = 295)  (cost=405 rows=1144) (actual time=34.6..305 rows=1144 loops=1)\n"
+    },
+    "Q2": {
+      "explain_json": {
+        "query": "/* select#1 */ select '1' AS `id_commande`,'2022-06-22 22:43:23' AS `date_commande`,'EN_ATTENTE' AS `statut`,'Client 0655' AS `nom_client`,'client0655@example.com' AS `email`,'Tanger' AS `ville_livraison`,`p`.`nom` AS `nom_produit`,`l`.`quantite` AS `quantite`,`l`.`prix_unitaire` AS `prix_unitaire`,(`l`.`quantite` * `l`.`prix_unitaire`) AS `sous_total`,'WALLET' AS `mode_paiement`,'11013.68' AS `montant_paiement`,'REFUSE' AS `statut_paiement` from `ecommerce`.`commandes` `c` join `ecommerce`.`clients` `cl` join `ecommerce`.`lignes_commande` `l` join `ecommerce`.`produits` `p` left join `ecommerce`.`paiements` `pa` on(multiple equal(1, `l`.`id_commande`, '1')) where ((`p`.`id_produit` = `l`.`id_produit`) and (`l`.`id_commande` = 1))",
+        "query_plan": {
+          "inputs": [
+            {
+              "alias": "l",
+              "covering": false,
+              "operation": "Index lookup on l using fk_ligne_commande (id_commande = 1)",
+              "index_name": "fk_ligne_commande",
+              "table_name": "lignes_commande",
+              "access_type": "index",
+              "key_columns": [
+                "id_commande"
+              ],
+              "schema_name": "ecommerce",
+              "used_columns": [
+                "id_commande",
+                "id_produit",
+                "quantite",
+                "prix_unitaire"
+              ],
+              "estimated_rows": 2.0,
+              "lookup_condition": "id_commande = 1",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "const"
+              ],
+              "estimated_total_cost": 2.2
+            },
+            {
+              "alias": "p",
+              "covering": false,
+              "operation": "Single-row index lookup on p using PRIMARY (id_produit = l.id_produit)",
+              "index_name": "PRIMARY",
+              "table_name": "produits",
+              "access_type": "index",
+              "key_columns": [
+                "id_produit"
+              ],
+              "schema_name": "ecommerce",
+              "used_columns": [
+                "id_produit",
+                "nom"
+              ],
+              "estimated_rows": 1.0,
+              "lookup_condition": "id_produit = l.id_produit",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "ecommerce.l.id_produit"
+              ],
+              "estimated_total_cost": 0.3
+            }
+          ],
+          "join_type": "inner join",
+          "operation": "Nested loop inner join",
+          "access_type": "join",
+          "estimated_rows": 2.0,
+          "join_algorithm": "nested_loop",
+          "estimated_total_cost": 2.9000000000000004
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Nested loop inner join  (cost=2.9 rows=2) (actual time=1.21..1.23 rows=2 loops=1)\n    -> Index lookup on l using fk_ligne_commande (id_commande = 1)  (cost=2.2 rows=2) (actual time=1.16..1.16 rows=2 loops=1)\n    -> Single-row index lookup on p using PRIMARY (id_produit = l.id_produit)  (cost=0.3 rows=1) (actual time=0.0295..0.0295 rows=1 loops=2)\n"
+    },
+    "Q3": {
+      "explain_json": {
+        "query": "/* select#1 */ select `ecommerce`.`commandes`.`id_commande` AS `id_commande`,`ecommerce`.`commandes`.`id_client` AS `id_client`,`ecommerce`.`commandes`.`date_commande` AS `date_commande`,`ecommerce`.`commandes`.`statut` AS `statut`,`ecommerce`.`commandes`.`montant_total` AS `montant_total`,`ecommerce`.`commandes`.`ville_livraison` AS `ville_livraison` from `ecommerce`.`commandes` where ((`ecommerce`.`commandes`.`date_commande` >= TIMESTAMP'2025-12-24 23:56:41') and (`ecommerce`.`commandes`.`date_commande` < TIMESTAMP'2026-01-01 23:56:41')) order by `ecommerce`.`commandes`.`date_commande`",
+        "query_plan": {
+          "ranges": [
+            "('2025-12-24 23:56:41' <= date_commande < '2026-01-01 23:56:41')"
+          ],
+          "covering": false,
+          "operation": "Index range scan on commandes using idx_commandes_date over ('2025-12-24 23:56:41' <= date_commande < '2026-01-01 23:56:41'), with index condition: ((commandes.date_commande >= TIMESTAMP'2025-12-24 23:56:41') and (commandes.date_commande < TIMESTAMP'2026-01-01 23:56:41'))",
+          "index_name": "idx_commandes_date",
+          "table_name": "commandes",
+          "access_type": "index",
+          "key_columns": [
+            "date_commande"
+          ],
+          "schema_name": "ecommerce",
+          "used_columns": [
+            "id_commande",
+            "id_client",
+            "date_commande",
+            "statut",
+            "montant_total",
+            "ville_livraison"
+          ],
+          "estimated_rows": 4796.0,
+          "index_access_type": "index_range_scan",
+          "estimated_total_cost": 2176.650870786517,
+          "pushed_index_condition": "((commandes.date_commande >= TIMESTAMP'2025-12-24 23:56:41') and (commandes.date_commande < TIMESTAMP'2026-01-01 23:56:41'))"
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Index range scan on commandes using idx_commandes_date over ('2025-12-24 23:56:41' <= date_commande < '2026-01-01 23:56:41'), with index condition: ((commandes.date_commande >= TIMESTAMP'2025-12-24 23:56:41') and (commandes.date_commande < TIMESTAMP'2026-01-01 23:56:41'))  (cost=2177 rows=4796) (actual time=52.7..367 rows=4796 loops=1)\n"
+    },
+    "Q4": {
+      "explain_json": {
+        "query": "/* select#1 */ select year(`ecommerce`.`paiements`.`date_paiement`) AS `annee`,month(`ecommerce`.`paiements`.`date_paiement`) AS `mois`,count(0) AS `nombre_paiements`,sum(`ecommerce`.`paiements`.`montant`) AS `chiffre_affaires` from `ecommerce`.`paiements` where (`ecommerce`.`paiements`.`statut` = 'ACCEPTE') group by year(`ecommerce`.`paiements`.`date_paiement`),month(`ecommerce`.`paiements`.`date_paiement`) order by `annee`,`mois`",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "operation": "Table scan on paiements",
+                          "table_name": "paiements",
+                          "access_type": "table",
+                          "schema_name": "ecommerce",
+                          "used_columns": [
+                            "id_paiement",
+                            "date_paiement",
+                            "montant",
+                            "statut"
+                          ],
+                          "estimated_rows": 997194.0,
+                          "estimated_total_cost": 102163.85849328214
+                        }
+                      ],
+                      "condition": "(paiements.statut = 'ACCEPTE')",
+                      "operation": "Filter: (paiements.statut = 'ACCEPTE')",
+                      "access_type": "filter",
+                      "estimated_rows": 332398.00990623236,
+                      "filter_columns": [
+                        "ecommerce.paiements.statut"
+                      ],
+                      "estimated_total_cost": 102163.85849328214
+                    }
+                  ],
+                  "operation": "Aggregate using temporary table",
+                  "access_type": "temp_table_aggregate"
+                }
+              ],
+              "operation": "Table scan on <temporary>",
+              "table_name": "<temporary>",
+              "access_type": "table"
+            }
+          ],
+          "operation": "Sort: annee, mois",
+          "access_type": "sort",
+          "sort_fields": [
+            "annee",
+            "mois"
+          ]
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: annee, mois  (actual time=2733..2733 rows=49 loops=1)\n    -> Table scan on <temporary>  (actual time=2733..2733 rows=49 loops=1)\n        -> Aggregate using temporary table  (actual time=2733..2733 rows=49 loops=1)\n            -> Filter: (paiements.statut = 'ACCEPTE')  (cost=102164 rows=332398) (actual time=9.17..1712 rows=849426 loops=1)\n                -> Table scan on paiements  (cost=102164 rows=997194) (actual time=8.41..1463 rows=1e+6 loops=1)\n"
+    },
+    "Q5": {
+      "explain_json": {
+        "query": "/* select#1 */ select `p`.`id_produit` AS `id_produit`,`p`.`nom` AS `nom_produit`,sum(`l`.`quantite`) AS `quantite_vendue`,sum((`l`.`quantite` * `l`.`prix_unitaire`)) AS `chiffre_affaires` from `ecommerce`.`lignes_commande` `l` join `ecommerce`.`produits` `p` where (`l`.`id_produit` = `p`.`id_produit`) group by `p`.`id_produit`,`p`.`nom` order by `quantite_vendue` desc,`p`.`id_produit` limit 10",
+        "query_plan": {
+          "limit": 10,
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "inputs": [
+                            {
+                              "alias": "p",
+                              "operation": "Table scan on p",
+                              "table_name": "produits",
+                              "access_type": "table",
+                              "schema_name": "ecommerce",
+                              "used_columns": [
+                                "id_produit",
+                                "nom"
+                              ],
+                              "estimated_rows": 500.0,
+                              "estimated_total_cost": 50.75
+                            },
+                            {
+                              "alias": "l",
+                              "covering": true,
+                              "operation": "Covering index lookup on l using idx_lignes_produit_quantite_prix (id_produit = p.id_produit)",
+                              "index_name": "idx_lignes_produit_quantite_prix",
+                              "table_name": "lignes_commande",
+                              "access_type": "index",
+                              "key_columns": [
+                                "id_produit"
+                              ],
+                              "schema_name": "ecommerce",
+                              "used_columns": [
+                                "id_ligne",
+                                "id_produit",
+                                "quantite",
+                                "prix_unitaire"
+                              ],
+                              "estimated_rows": 5974.724609375,
+                              "lookup_condition": "id_produit = p.id_produit",
+                              "index_access_type": "index_lookup",
+                              "lookup_references": [
+                                "ecommerce.p.id_produit"
+                              ],
+                              "estimated_total_cost": 16.023011147280094
+                            }
+                          ],
+                          "join_type": "inner join",
+                          "operation": "Nested loop inner join",
+                          "access_type": "join",
+                          "estimated_rows": 2987362.3046875,
+                          "join_algorithm": "nested_loop",
+                          "estimated_total_cost": 306201.01358145254
+                        }
+                      ],
+                      "operation": "Aggregate using temporary table",
+                      "access_type": "temp_table_aggregate"
+                    }
+                  ],
+                  "operation": "Table scan on <temporary>",
+                  "table_name": "<temporary>",
+                  "access_type": "table"
+                }
+              ],
+              "operation": "Sort: quantite_vendue DESC, p.id_produit, limit input to 10 row(s) per chunk",
+              "access_type": "sort",
+              "sort_fields": [
+                "quantite_vendue DESC",
+                "p.id_produit"
+              ],
+              "per_chunk_limit": 10
+            }
+          ],
+          "operation": "Limit: 10 row(s)",
+          "access_type": "limit",
+          "limit_offset": 0
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Limit: 10 row(s)  (actual time=8049..8049 rows=10 loops=1)\n    -> Sort: quantite_vendue DESC, p.id_produit, limit input to 10 row(s) per chunk  (actual time=8049..8049 rows=10 loops=1)\n        -> Table scan on <temporary>  (actual time=8046..8048 rows=500 loops=1)\n            -> Aggregate using temporary table  (actual time=8046..8046 rows=500 loops=1)\n                -> Nested loop inner join  (cost=306201 rows=2.99e+6) (actual time=2.62..2095 rows=3e+6 loops=1)\n                    -> Table scan on p  (cost=50.8 rows=500) (actual time=0.802..13.3 rows=500 loops=1)\n                    -> Covering index lookup on l using idx_lignes_produit_quantite_prix (id_produit = p.id_produit)  (cost=16 rows=5975) (actual time=0.247..3.53 rows=6004 loops=500)\n"
+    },
+    "Q6": {
+      "explain_json": {
+        "query": "/* select#1 */ select `ecommerce`.`commandes`.`ville_livraison` AS `ville_livraison`,count(0) AS `nombre_commandes`,sum((case when (`ecommerce`.`commandes`.`statut` in ('PAYEE','EXPEDIEE','LIVREE')) then `ecommerce`.`commandes`.`montant_total` else 0 end)) AS `chiffre_affaires`,avg((case when (`ecommerce`.`commandes`.`statut` in ('PAYEE','EXPEDIEE','LIVREE')) then `ecommerce`.`commandes`.`montant_total` end)) AS `panier_moyen` from `ecommerce`.`commandes` group by `ecommerce`.`commandes`.`ville_livraison` order by `nombre_commandes` desc",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "operation": "Table scan on commandes",
+                      "table_name": "commandes",
+                      "access_type": "table",
+                      "schema_name": "ecommerce",
+                      "used_columns": [
+                        "id_commande",
+                        "statut",
+                        "montant_total",
+                        "ville_livraison"
+                      ],
+                      "estimated_rows": 996622.0,
+                      "estimated_total_cost": 100581.43511235956
+                    }
+                  ],
+                  "operation": "Aggregate using temporary table",
+                  "access_type": "temp_table_aggregate"
+                }
+              ],
+              "operation": "Table scan on <temporary>",
+              "table_name": "<temporary>",
+              "access_type": "table"
+            }
+          ],
+          "operation": "Sort: nombre_commandes DESC",
+          "access_type": "sort",
+          "sort_fields": [
+            "nombre_commandes DESC"
+          ]
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: nombre_commandes DESC  (actual time=2993..2993 rows=10 loops=1)\n    -> Table scan on <temporary>  (actual time=2993..2993 rows=10 loops=1)\n        -> Aggregate using temporary table  (actual time=2993..2993 rows=10 loops=1)\n            -> Table scan on commandes  (cost=100581 rows=996622) (actual time=0.467..910 rows=1e+6 loops=1)\n"
+    },
+    "Q7": {
+      "explain_json": {
+        "query": "/* select#1 */ select `pa`.`id_paiement` AS `id_paiement`,`pa`.`id_commande` AS `id_commande`,`c`.`date_commande` AS `date_commande`,`pa`.`date_paiement` AS `date_paiement`,`pa`.`mode_paiement` AS `mode_paiement`,`pa`.`montant` AS `montant`,`pa`.`statut` AS `statut` from `ecommerce`.`paiements` `pa` join `ecommerce`.`commandes` `c` where ((`pa`.`id_commande` = `c`.`id_commande`) and (`c`.`id_client` = 295)) order by `pa`.`date_paiement` desc",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "alias": "c",
+                      "covering": false,
+                      "operation": "Index lookup on c using idx_commandes_client (id_client = 295)",
+                      "index_name": "idx_commandes_client",
+                      "table_name": "commandes",
+                      "access_type": "index",
+                      "key_columns": [
+                        "id_client"
+                      ],
+                      "schema_name": "ecommerce",
+                      "used_columns": [
+                        "id_commande",
+                        "id_client",
+                        "date_commande"
+                      ],
+                      "estimated_rows": 1144.0,
+                      "lookup_condition": "id_client = 295",
+                      "index_access_type": "index_lookup",
+                      "lookup_references": [
+                        "const"
+                      ],
+                      "estimated_total_cost": 400.4
+                    },
+                    {
+                      "alias": "pa",
+                      "covering": false,
+                      "operation": "Single-row index lookup on pa using uq_paiement_commande (id_commande = c.id_commande)",
+                      "index_name": "uq_paiement_commande",
+                      "table_name": "paiements",
+                      "access_type": "index",
+                      "key_columns": [
+                        "id_commande"
+                      ],
+                      "schema_name": "ecommerce",
+                      "used_columns": [
+                        "id_paiement",
+                        "id_commande",
+                        "date_paiement",
+                        "mode_paiement",
+                        "montant",
+                        "statut"
+                      ],
+                      "estimated_rows": 1.0,
+                      "lookup_condition": "id_commande = c.id_commande",
+                      "index_access_type": "index_lookup",
+                      "lookup_references": [
+                        "ecommerce.c.id_commande"
+                      ],
+                      "estimated_total_cost": 0.7707208099002725
+                    }
+                  ],
+                  "join_type": "inner join",
+                  "operation": "Nested loop inner join",
+                  "access_type": "join",
+                  "estimated_rows": 1144.0,
+                  "join_algorithm": "nested_loop",
+                  "estimated_total_cost": 1396.4046065259117
+                }
+              ],
+              "operation": "Stream results",
+              "access_type": "stream",
+              "estimated_rows": 1144.0,
+              "estimated_total_cost": 1396.4046065259117
+            }
+          ],
+          "operation": "Sort: pa.date_paiement DESC",
+          "access_type": "sort",
+          "sort_fields": [
+            "pa.date_paiement DESC"
+          ]
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Sort: pa.date_paiement DESC  (actual time=352..353 rows=1144 loops=1)\n    -> Stream results  (cost=1396 rows=1144) (actual time=1.76..347 rows=1144 loops=1)\n        -> Nested loop inner join  (cost=1396 rows=1144) (actual time=1.75..336 rows=1144 loops=1)\n            -> Index lookup on c using idx_commandes_client (id_client = 295)  (cost=400 rows=1144) (actual time=0.714..6.18 rows=1144 loops=1)\n            -> Single-row index lookup on pa using uq_paiement_commande (id_commande = c.id_commande)  (cost=0.771 rows=1) (actual time=0.287..0.288 rows=1 loops=1144)\n"
+    },
+    "Q8": {
+      "explain_json": {
+        "query": "/* select#1 */ select `p`.`id_produit` AS `id_produit`,`p`.`nom` AS `nom_produit`,`cat`.`libelle` AS `categorie`,`s`.`quantite` AS `quantite`,`s`.`seuil_alerte` AS `seuil_alerte` from `ecommerce`.`stocks` `s` join `ecommerce`.`produits` `p` join `ecommerce`.`categories` `cat` where ((`p`.`id_produit` = `s`.`id_produit`) and (`cat`.`id_categorie` = `p`.`id_categorie`) and (`s`.`quantite` <= `s`.`seuil_alerte`)) order by `s`.`quantite`",
+        "query_plan": {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "alias": "s",
+                          "operation": "Table scan on s",
+                          "table_name": "stocks",
+                          "access_type": "table",
+                          "schema_name": "ecommerce",
+                          "used_columns": [
+                            "id_produit",
+                            "quantite",
+                            "seuil_alerte"
+                          ],
+                          "estimated_rows": 500.0,
+                          "estimated_total_cost": 53.0
+                        }
+                      ],
+                      "condition": "(s.quantite <= s.seuil_alerte)",
+                      "operation": "Filter: (s.quantite <= s.seuil_alerte)",
+                      "access_type": "filter",
+                      "estimated_rows": 500.0,
+                      "filter_columns": [
+                        "s.quantite",
+                        "s.seuil_alerte"
+                      ],
+                      "estimated_total_cost": 53.0
+                    }
+                  ],
+                  "operation": "Sort: s.quantite",
+                  "access_type": "sort",
+                  "sort_fields": [
+                    "s.quantite"
+                  ],
+                  "estimated_rows": 500.0,
+                  "estimated_total_cost": 53.0
+                },
+                {
+                  "alias": "p",
+                  "covering": false,
+                  "operation": "Single-row index lookup on p using PRIMARY (id_produit = s.id_produit)",
+                  "index_name": "PRIMARY",
+                  "table_name": "produits",
+                  "access_type": "index",
+                  "key_columns": [
+                    "id_produit"
+                  ],
+                  "schema_name": "ecommerce",
+                  "used_columns": [
+                    "id_produit",
+                    "id_categorie",
+                    "nom"
+                  ],
+                  "estimated_rows": 1.0,
+                  "lookup_condition": "id_produit = s.id_produit",
+                  "index_access_type": "index_lookup",
+                  "lookup_references": [
+                    "ecommerce.s.id_produit"
+                  ],
+                  "estimated_total_cost": 0.25060006001595897
+                }
+              ],
+              "join_type": "inner join",
+              "operation": "Nested loop inner join",
+              "access_type": "join",
+              "estimated_rows": 500.0,
+              "join_algorithm": "nested_loop",
+              "estimated_total_cost": 144.66249930858612
+            },
+            {
+              "alias": "cat",
+              "covering": false,
+              "operation": "Single-row index lookup on cat using PRIMARY (id_categorie = p.id_categorie)",
+              "index_name": "PRIMARY",
+              "table_name": "categories",
+              "access_type": "index",
+              "key_columns": [
+                "id_categorie"
+              ],
+              "schema_name": "ecommerce",
+              "used_columns": [
+                "id_categorie",
+                "libelle"
+              ],
+              "estimated_rows": 1.0,
+              "lookup_condition": "id_categorie = p.id_categorie",
+              "index_access_type": "index_lookup",
+              "lookup_references": [
+                "ecommerce.p.id_categorie"
+              ],
+              "estimated_total_cost": 1.000600060015959
+            }
+          ],
+          "join_type": "inner join",
+          "operation": "Nested loop inner join",
+          "access_type": "join",
+          "estimated_rows": 500.0,
+          "join_algorithm": "nested_loop",
+          "estimated_total_cost": 361.3124965429306
+        },
+        "query_type": "select",
+        "json_schema_version": "2.1"
+      },
+      "explain_analyze": "-> Nested loop inner join  (cost=361 rows=500) (actual time=3.58..3.71 rows=22 loops=1)\n    -> Nested loop inner join  (cost=145 rows=500) (actual time=2.06..2.15 rows=22 loops=1)\n        -> Sort: s.quantite  (cost=53 rows=500) (actual time=2.03..2.03 rows=22 loops=1)\n            -> Filter: (s.quantite <= s.seuil_alerte)  (cost=53 rows=500) (actual time=1.85..1.99 rows=22 loops=1)\n                -> Table scan on s  (cost=53 rows=500) (actual time=1.83..1.93 rows=500 loops=1)\n        -> Single-row index lookup on p using PRIMARY (id_produit = s.id_produit)  (cost=0.251 rows=1) (actual time=0.00477..0.00481 rows=1 loops=22)\n    -> Single-row index lookup on cat using PRIMARY (id_categorie = p.id_categorie)  (cost=1 rows=1) (actual time=0.0706..0.0707 rows=1 loops=22)\n"
+    },
+    "Q9": {
+      "explain_json": {
+        "query": "update `ecommerce`.`commandes` set `ecommerce`.`commandes`.`statut` = 'ANNULEE' where (`ecommerce`.`commandes`.`id_commande` = 1)",
+        "query_plan": {
+          "operation": "<not executable by iterator executor>"
+        },
+        "query_type": "update",
+        "json_schema_version": "2.1"
+      }
+    },
+    "Q10": {
+      "explain_json": {
+        "query": "update `ecommerce`.`produits` set `ecommerce`.`produits`.`prix` = 2913.97 where (`ecommerce`.`produits`.`id_produit` = 1)",
+        "query_plan": {
+          "operation": "<not executable by iterator executor>"
+        },
+        "query_type": "update",
+        "json_schema_version": "2.1"
+      }
+    }
+  },
+  "mongodb": {
+    "references": {
+      "database": "ecommerce_ref_1m",
+      "_parameters": "{\"ancien_prix\": \"2913.96\", \"ancien_statut\": \"EN_ATTENTE\", \"date_debut\": \"2025-12-24 23:56:41\", \"date_fin\": \"2026-01-01 23:56:41\", \"id_client\": 295, \"id_commande\": 1, \"id_produit\": 1, \"nouveau_prix\": \"2913.97\", \"nouveau_statut\": \"ANNULEE\", \"strategy\": \"deterministic_v2\"}",
+      "Q1": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "id_client": {
+                      "$eq": 295
+                    }
+                  },
+                  "queryHash": "73DBB495",
+                  "planCacheKey": "E50C0FFC",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "transformBy": {
+                      "_id": 1,
+                      "date_commande": 1,
+                      "montant_total": 1,
+                      "statut": 1,
+                      "ville_livraison": 1
+                    },
+                    "inputStage": {
+                      "stage": "FETCH",
+                      "inputStage": {
+                        "stage": "IXSCAN",
+                        "keyPattern": {
+                          "id_client": 1,
+                          "date_commande": -1,
+                          "_id": 1
+                        },
+                        "indexName": "idx_commandes_client_date",
+                        "isMultiKey": false,
+                        "multiKeyPaths": {
+                          "id_client": [],
+                          "date_commande": [],
+                          "_id": []
+                        },
+                        "isUnique": false,
+                        "isSparse": false,
+                        "isPartial": false,
+                        "indexVersion": 2,
+                        "direction": "forward",
+                        "indexBounds": {
+                          "id_client": [
+                            "[295, 295]"
+                          ],
+                          "date_commande": [
+                            "[MaxKey, MinKey]"
+                          ],
+                          "_id": [
+                            "[MinKey, MaxKey]"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1144,
+                  "executionTimeMillis": 41,
+                  "totalKeysExamined": 1144,
+                  "totalDocsExamined": 1144,
+                  "executionStages": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "nReturned": 1144,
+                    "executionTimeMillisEstimate": 30,
+                    "works": 1145,
+                    "advanced": 1144,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 3,
+                    "restoreState": 3,
+                    "isEOF": 1,
+                    "transformBy": {
+                      "_id": 1,
+                      "date_commande": 1,
+                      "montant_total": 1,
+                      "statut": 1,
+                      "ville_livraison": 1
+                    },
+                    "inputStage": {
+                      "stage": "FETCH",
+                      "nReturned": 1144,
+                      "executionTimeMillisEstimate": 30,
+                      "works": 1145,
+                      "advanced": 1144,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 3,
+                      "restoreState": 3,
+                      "isEOF": 1,
+                      "docsExamined": 1144,
+                      "alreadyHasObj": 0,
+                      "inputStage": {
+                        "stage": "IXSCAN",
+                        "nReturned": 1144,
+                        "executionTimeMillisEstimate": 1,
+                        "works": 1145,
+                        "advanced": 1144,
+                        "needTime": 0,
+                        "needYield": 0,
+                        "saveState": 3,
+                        "restoreState": 3,
+                        "isEOF": 1,
+                        "keyPattern": {
+                          "id_client": 1,
+                          "date_commande": -1,
+                          "_id": 1
+                        },
+                        "indexName": "idx_commandes_client_date",
+                        "isMultiKey": false,
+                        "multiKeyPaths": {
+                          "id_client": [],
+                          "date_commande": [],
+                          "_id": []
+                        },
+                        "isUnique": false,
+                        "isSparse": false,
+                        "isPartial": false,
+                        "indexVersion": 2,
+                        "direction": "forward",
+                        "indexBounds": {
+                          "id_client": [
+                            "[295, 295]"
+                          ],
+                          "date_commande": [
+                            "[MaxKey, MinKey]"
+                          ],
+                          "_id": [
+                            "[MinKey, MaxKey]"
+                          ]
+                        },
+                        "keysExamined": 1144,
+                        "seeks": 1,
+                        "dupsTested": 0,
+                        "dupsDropped": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 30
+            },
+            {
+              "$project": {
+                "date_commande": true,
+                "statut": true,
+                "montant_total": true,
+                "ville_livraison": true,
+                "id_commande": "$_id",
+                "_id": false
+              },
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 30
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "id_client": 295
+                }
+              },
+              {
+                "$sort": {
+                  "date_commande": -1
+                }
+              },
+              {
+                "$project": {
+                  "_id": 0,
+                  "id_commande": "$_id",
+                  "date_commande": 1,
+                  "statut": 1,
+                  "montant_total": 1,
+                  "ville_livraison": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716028, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716028, 1)"
+        }
+      },
+      "Q2": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "_id": {
+                      "$eq": 1
+                    }
+                  },
+                  "queryHash": "58F0F49D",
+                  "planCacheKey": "0028A5F4",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "IDHACK"
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1,
+                  "executionTimeMillis": 15,
+                  "totalKeysExamined": 1,
+                  "totalDocsExamined": 1,
+                  "executionStages": {
+                    "stage": "IDHACK",
+                    "nReturned": 1,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 2,
+                    "advanced": 1,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 1,
+                    "isEOF": 1,
+                    "keysExamined": 1,
+                    "docsExamined": 1
+                  }
+                }
+              },
+              "nReturned": 1,
+              "executionTimeMillisEstimate": 0
+            },
+            {
+              "$lookup": {
+                "from": "clients",
+                "as": "client",
+                "localField": "id_client",
+                "foreignField": "_id",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 1,
+              "totalKeysExamined": 1,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "_id_"
+              ],
+              "nReturned": 1,
+              "executionTimeMillisEstimate": 6
+            },
+            {
+              "$lookup": {
+                "from": "lignes_commande",
+                "as": "ligne",
+                "localField": "_id",
+                "foreignField": "id_commande",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 2,
+              "totalKeysExamined": 2,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "idx_lignes_commande"
+              ],
+              "nReturned": 2,
+              "executionTimeMillisEstimate": 10
+            },
+            {
+              "$lookup": {
+                "from": "produits",
+                "as": "produit",
+                "localField": "ligne.id_produit",
+                "foreignField": "_id",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 2,
+              "totalKeysExamined": 2,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "_id_"
+              ],
+              "nReturned": 2,
+              "executionTimeMillisEstimate": 13
+            },
+            {
+              "$lookup": {
+                "from": "paiements",
+                "as": "paiement",
+                "localField": "_id",
+                "foreignField": "id_commande",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": true
+                }
+              },
+              "totalDocsExamined": 2,
+              "totalKeysExamined": 2,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "uq_paiement_commande"
+              ],
+              "nReturned": 2,
+              "executionTimeMillisEstimate": 15
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "_id": 1
+                }
+              },
+              {
+                "$lookup": {
+                  "from": "clients",
+                  "localField": "id_client",
+                  "foreignField": "_id",
+                  "as": "client"
+                }
+              },
+              {
+                "$unwind": "$client"
+              },
+              {
+                "$lookup": {
+                  "from": "lignes_commande",
+                  "localField": "_id",
+                  "foreignField": "id_commande",
+                  "as": "ligne"
+                }
+              },
+              {
+                "$unwind": "$ligne"
+              },
+              {
+                "$lookup": {
+                  "from": "produits",
+                  "localField": "ligne.id_produit",
+                  "foreignField": "_id",
+                  "as": "produit"
+                }
+              },
+              {
+                "$unwind": "$produit"
+              },
+              {
+                "$lookup": {
+                  "from": "paiements",
+                  "localField": "_id",
+                  "foreignField": "id_commande",
+                  "as": "paiement"
+                }
+              },
+              {
+                "$unwind": {
+                  "path": "$paiement",
+                  "preserveNullAndEmptyArrays": true
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716028, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716028, 1)"
+        }
+      },
+      "Q3": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "queryPlanner": {
+            "namespace": "ecommerce_ref_1m.commandes",
+            "indexFilterSet": false,
+            "parsedQuery": {
+              "$and": [
+                {
+                  "date_commande": {
+                    "$lt": "2026-01-01T23:56:41"
+                  }
+                },
+                {
+                  "date_commande": {
+                    "$gte": "2025-12-24T23:56:41"
+                  }
+                }
+              ]
+            },
+            "queryHash": "937B259F",
+            "planCacheKey": "D61E7057",
+            "optimizedPipeline": true,
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "winningPlan": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "date_commande": 1
+                },
+                "indexName": "idx_commandes_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "date_commande": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "date_commande": [
+                    "[new Date(1766620601000), new Date(1767311801000))"
+                  ]
+                }
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 4796,
+            "executionTimeMillis": 68,
+            "totalKeysExamined": 4796,
+            "totalDocsExamined": 4796,
+            "executionStages": {
+              "stage": "FETCH",
+              "nReturned": 4796,
+              "executionTimeMillisEstimate": 40,
+              "works": 4797,
+              "advanced": 4796,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 5,
+              "restoreState": 5,
+              "isEOF": 1,
+              "docsExamined": 4796,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 4796,
+                "executionTimeMillisEstimate": 3,
+                "works": 4797,
+                "advanced": 4796,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 5,
+                "restoreState": 5,
+                "isEOF": 1,
+                "keyPattern": {
+                  "date_commande": 1
+                },
+                "indexName": "idx_commandes_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "date_commande": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "date_commande": [
+                    "[new Date(1766620601000), new Date(1767311801000))"
+                  ]
+                },
+                "keysExamined": 4796,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "date_commande": {
+                    "$gte": "2025-12-24T23:56:41",
+                    "$lt": "2026-01-01T23:56:41"
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "date_commande": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716028, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716028, 1)"
+        }
+      },
+      "Q4": {
+        "collection": "paiements",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.paiements",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "statut": {
+                      "$eq": "ACCEPTE"
+                    }
+                  },
+                  "queryHash": "D7097A90",
+                  "planCacheKey": "01759809",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "transformBy": {
+                      "date_paiement": 1,
+                      "montant": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "FETCH",
+                      "inputStage": {
+                        "stage": "IXSCAN",
+                        "keyPattern": {
+                          "statut": 1,
+                          "date_paiement": 1
+                        },
+                        "indexName": "idx_paiements_statut_date",
+                        "isMultiKey": false,
+                        "multiKeyPaths": {
+                          "statut": [],
+                          "date_paiement": []
+                        },
+                        "isUnique": false,
+                        "isSparse": false,
+                        "isPartial": false,
+                        "indexVersion": 2,
+                        "direction": "forward",
+                        "indexBounds": {
+                          "statut": [
+                            "[\"ACCEPTE\", \"ACCEPTE\"]"
+                          ],
+                          "date_paiement": [
+                            "[MinKey, MaxKey]"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 849426,
+                  "executionTimeMillis": 8771,
+                  "totalKeysExamined": 849426,
+                  "totalDocsExamined": 849426,
+                  "executionStages": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "nReturned": 849426,
+                    "executionTimeMillisEstimate": 3382,
+                    "works": 849427,
+                    "advanced": 849426,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 974,
+                    "restoreState": 974,
+                    "isEOF": 1,
+                    "transformBy": {
+                      "date_paiement": 1,
+                      "montant": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "FETCH",
+                      "nReturned": 849426,
+                      "executionTimeMillisEstimate": 3170,
+                      "works": 849427,
+                      "advanced": 849426,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 974,
+                      "restoreState": 974,
+                      "isEOF": 1,
+                      "docsExamined": 849426,
+                      "alreadyHasObj": 0,
+                      "inputStage": {
+                        "stage": "IXSCAN",
+                        "nReturned": 849426,
+                        "executionTimeMillisEstimate": 641,
+                        "works": 849427,
+                        "advanced": 849426,
+                        "needTime": 0,
+                        "needYield": 0,
+                        "saveState": 974,
+                        "restoreState": 974,
+                        "isEOF": 1,
+                        "keyPattern": {
+                          "statut": 1,
+                          "date_paiement": 1
+                        },
+                        "indexName": "idx_paiements_statut_date",
+                        "isMultiKey": false,
+                        "multiKeyPaths": {
+                          "statut": [],
+                          "date_paiement": []
+                        },
+                        "isUnique": false,
+                        "isSparse": false,
+                        "isPartial": false,
+                        "indexVersion": 2,
+                        "direction": "forward",
+                        "indexBounds": {
+                          "statut": [
+                            "[\"ACCEPTE\", \"ACCEPTE\"]"
+                          ],
+                          "date_paiement": [
+                            "[MinKey, MaxKey]"
+                          ]
+                        },
+                        "keysExamined": 849426,
+                        "seeks": 1,
+                        "dupsTested": 0,
+                        "dupsDropped": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "nReturned": 849426,
+              "executionTimeMillisEstimate": 6971
+            },
+            {
+              "$group": {
+                "_id": {
+                  "annee": {
+                    "$year": {
+                      "date": "$date_paiement"
+                    }
+                  },
+                  "mois": {
+                    "$month": {
+                      "date": "$date_paiement"
+                    }
+                  }
+                },
+                "nombre_paiements": {
+                  "$sum": {
+                    "$const": 1
+                  }
+                },
+                "chiffre_affaires": {
+                  "$sum": "$montant"
+                }
+              },
+              "maxAccumulatorMemoryUsageBytes": {
+                "nombre_paiements": 4704,
+                "chiffre_affaires": 4704
+              },
+              "totalOutputDataSizeBytes": 27146,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "numBytesSpilledEstimate": 0,
+              "spilledRecords": 0,
+              "nReturned": 49,
+              "executionTimeMillisEstimate": 8767
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "_id.annee": 1,
+                  "_id.mois": 1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 31066,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 49,
+              "executionTimeMillisEstimate": 8767
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "paiements",
+            "pipeline": [
+              {
+                "$match": {
+                  "statut": "ACCEPTE"
+                }
+              },
+              {
+                "$group": {
+                  "_id": {
+                    "annee": {
+                      "$year": "$date_paiement"
+                    },
+                    "mois": {
+                      "$month": "$date_paiement"
+                    }
+                  },
+                  "nombre_paiements": {
+                    "$sum": 1
+                  },
+                  "chiffre_affaires": {
+                    "$sum": "$montant"
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "_id.annee": 1,
+                  "_id.mois": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716038, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716038, 1)"
+        }
+      },
+      "Q5": {
+        "collection": "lignes_commande",
+        "explain": {
+          "explainVersion": "2",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.lignes_commande",
+                  "indexFilterSet": false,
+                  "parsedQuery": {},
+                  "queryHash": "4FC68C40",
+                  "planCacheKey": "FA7CF209",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "queryPlan": {
+                      "stage": "GROUP",
+                      "planNodeId": 3,
+                      "inputStage": {
+                        "stage": "COLLSCAN",
+                        "planNodeId": 1,
+                        "filter": {},
+                        "direction": "forward"
+                      }
+                    },
+                    "slotBasedPlan": {
+                      "slots": "$$RESULT=s17 env: { s1 = TimeZoneDatabase(Brazil/Acre...America/Port-au-Prince) (timeZoneDB), s4 = 1797716043005 (NOW), s3 = Timestamp(1797716038, 1) (CLUSTER_TIME), s2 = Nothing (SEARCH_META) }",
+                      "stages": "[3] project [s17 = newObj(\"_id\", s10, \"quantite_vendue\", s15, \"chiffre_affaires\", s16)] \n[3] project [s15 = doubleDoubleSumFinalize(s11), s16 = doubleDoubleSumFinalize(s13)] \n[3] group [s10] [s11 = aggDoubleDoubleSum(s7), s13 = aggDoubleDoubleSum(\n    if ((typeMatch(s7, 1088ll) ?: true) || (typeMatch(s6, 1088ll) ?: true)) \n    then null \n    else \n        if (isNumber(s7) && isNumber(s6)) \n        then (s7 * s6) \n        else fail(7157721, \"only numbers are allowed in an $multiply expression\") \n)] spillSlots[s12, s14] mergingExprs[aggMergeDoubleDoubleSums(s12), aggMergeDoubleDoubleSums(s14)] \n[3] project [s10 = (s5 ?: null)] \n[1] scan s8 s9 none none none none lowPriority [s5 = id_produit, s6 = prix_unitaire, s7 = quantite] @\"951985c1-2aed-4013-8c82-4b37d23d518e\" true false "
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 500,
+                  "executionTimeMillis": 9500,
+                  "totalKeysExamined": 0,
+                  "totalDocsExamined": 3002125,
+                  "executionStages": {
+                    "stage": "project",
+                    "planNodeId": 3,
+                    "nReturned": 500,
+                    "executionTimeMillisEstimate": 9388,
+                    "opens": 1,
+                    "closes": 1,
+                    "saveState": 3007,
+                    "restoreState": 3007,
+                    "isEOF": 1,
+                    "projections": {
+                      "17": "newObj(\"_id\", s10, \"quantite_vendue\", s15, \"chiffre_affaires\", s16) "
+                    },
+                    "inputStage": {
+                      "stage": "project",
+                      "planNodeId": 3,
+                      "nReturned": 500,
+                      "executionTimeMillisEstimate": 9388,
+                      "opens": 1,
+                      "closes": 1,
+                      "saveState": 3007,
+                      "restoreState": 3007,
+                      "isEOF": 1,
+                      "projections": {
+                        "15": "doubleDoubleSumFinalize(s11) ",
+                        "16": "doubleDoubleSumFinalize(s13) "
+                      },
+                      "inputStage": {
+                        "stage": "group",
+                        "planNodeId": 3,
+                        "nReturned": 500,
+                        "executionTimeMillisEstimate": 9388,
+                        "opens": 1,
+                        "closes": 1,
+                        "saveState": 3007,
+                        "restoreState": 3007,
+                        "isEOF": 1,
+                        "groupBySlots": [
+                          10
+                        ],
+                        "expressions": {
+                          "11": "aggDoubleDoubleSum(s7) ",
+                          "13": "aggDoubleDoubleSum(\n    if ((typeMatch(s7, 1088ll) ?: true) || (typeMatch(s6, 1088ll) ?: true)) \n    then null \n    else \n        if (isNumber(s7) && isNumber(s6)) \n        then (s7 * s6) \n        else fail(7157721, \"only numbers are allowed in an $multiply expression\") \n) ",
+                          "initExprs": {
+                            "11": null,
+                            "13": null
+                          }
+                        },
+                        "mergingExprs": {
+                          "12": "aggMergeDoubleDoubleSums(s12) ",
+                          "14": "aggMergeDoubleDoubleSums(s14) "
+                        },
+                        "usedDisk": false,
+                        "spills": 0,
+                        "spilledBytes": 0,
+                        "spilledRecords": 0,
+                        "spilledDataStorageSize": 0,
+                        "inputStage": {
+                          "stage": "project",
+                          "planNodeId": 3,
+                          "nReturned": 3002125,
+                          "executionTimeMillisEstimate": 7966,
+                          "opens": 1,
+                          "closes": 1,
+                          "saveState": 3007,
+                          "restoreState": 3007,
+                          "isEOF": 1,
+                          "projections": {
+                            "10": "(s5 ?: null) "
+                          },
+                          "inputStage": {
+                            "stage": "scan",
+                            "planNodeId": 1,
+                            "nReturned": 3002125,
+                            "executionTimeMillisEstimate": 7886,
+                            "opens": 1,
+                            "closes": 1,
+                            "saveState": 3007,
+                            "restoreState": 3007,
+                            "isEOF": 1,
+                            "numReads": 3002125,
+                            "recordSlot": 8,
+                            "recordIdSlot": 9,
+                            "fields": [
+                              "id_produit",
+                              "prix_unitaire",
+                              "quantite"
+                            ],
+                            "outputSlots": [
+                              5,
+                              6,
+                              7
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "nReturned": 500,
+              "executionTimeMillisEstimate": 9388
+            },
+            {
+              "$lookup": {
+                "from": "produits",
+                "as": "produit",
+                "localField": "_id",
+                "foreignField": "_id",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 500,
+              "totalKeysExamined": 500,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "_id_"
+              ],
+              "nReturned": 500,
+              "executionTimeMillisEstimate": 9476
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "quantite_vendue": -1,
+                  "_id": 1
+                },
+                "limit": 10
+              },
+              "totalDataSizeSortedBytesEstimate": 6810,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 10,
+              "executionTimeMillisEstimate": 9476
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "lignes_commande",
+            "pipeline": [
+              {
+                "$group": {
+                  "_id": "$id_produit",
+                  "quantite_vendue": {
+                    "$sum": "$quantite"
+                  },
+                  "chiffre_affaires": {
+                    "$sum": {
+                      "$multiply": [
+                        "$quantite",
+                        "$prix_unitaire"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "$lookup": {
+                  "from": "produits",
+                  "localField": "_id",
+                  "foreignField": "_id",
+                  "as": "produit"
+                }
+              },
+              {
+                "$unwind": "$produit"
+              },
+              {
+                "$sort": {
+                  "quantite_vendue": -1,
+                  "_id": 1
+                }
+              },
+              {
+                "$limit": 10
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716048, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716048, 1)"
+        }
+      },
+      "Q6": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {},
+                  "queryHash": "469CF0F1",
+                  "planCacheKey": "469CF0F1",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "transformBy": {
+                      "montant_total": 1,
+                      "statut": 1,
+                      "ville_livraison": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "COLLSCAN",
+                      "direction": "forward"
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1000000,
+                  "executionTimeMillis": 3968,
+                  "totalKeysExamined": 0,
+                  "totalDocsExamined": 1000000,
+                  "executionStages": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "nReturned": 1000000,
+                    "executionTimeMillisEstimate": 311,
+                    "works": 1000001,
+                    "advanced": 1000000,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1075,
+                    "restoreState": 1075,
+                    "isEOF": 1,
+                    "transformBy": {
+                      "montant_total": 1,
+                      "statut": 1,
+                      "ville_livraison": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "COLLSCAN",
+                      "nReturned": 1000000,
+                      "executionTimeMillisEstimate": 183,
+                      "works": 1000001,
+                      "advanced": 1000000,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 1075,
+                      "restoreState": 1075,
+                      "isEOF": 1,
+                      "direction": "forward",
+                      "docsExamined": 1000000
+                    }
+                  }
+                }
+              },
+              "nReturned": 1000000,
+              "executionTimeMillisEstimate": 2398
+            },
+            {
+              "$group": {
+                "_id": "$ville_livraison",
+                "nombre_commandes": {
+                  "$sum": {
+                    "$const": 1
+                  }
+                },
+                "chiffre_affaires": {
+                  "$sum": {
+                    "$cond": [
+                      {
+                        "$in": [
+                          "$statut",
+                          {
+                            "$const": [
+                              "PAYEE",
+                              "EXPEDIEE",
+                              "LIVREE"
+                            ]
+                          }
+                        ]
+                      },
+                      "$montant_total",
+                      {
+                        "$const": 0
+                      }
+                    ]
+                  }
+                }
+              },
+              "maxAccumulatorMemoryUsageBytes": {
+                "nombre_commandes": 960,
+                "chiffre_affaires": 960
+              },
+              "totalOutputDataSizeBytes": 3090,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "numBytesSpilledEstimate": 0,
+              "spilledRecords": 0,
+              "nReturned": 10,
+              "executionTimeMillisEstimate": 3964
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "nombre_commandes": -1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 3170,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 10,
+              "executionTimeMillisEstimate": 3964
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$group": {
+                  "_id": "$ville_livraison",
+                  "nombre_commandes": {
+                    "$sum": 1
+                  },
+                  "chiffre_affaires": {
+                    "$sum": {
+                      "$cond": [
+                        {
+                          "$in": [
+                            "$statut",
+                            [
+                              "PAYEE",
+                              "EXPEDIEE",
+                              "LIVREE"
+                            ]
+                          ]
+                        },
+                        "$montant_total",
+                        0
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "nombre_commandes": -1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716048, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716048, 1)"
+        }
+      },
+      "Q7": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "id_client": {
+                      "$eq": 295
+                    }
+                  },
+                  "queryHash": "2E038F7A",
+                  "planCacheKey": "CD7C6513",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "FETCH",
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "keyPattern": {
+                        "id_client": 1,
+                        "date_commande": -1,
+                        "_id": 1
+                      },
+                      "indexName": "idx_commandes_client_date",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "id_client": [],
+                        "date_commande": [],
+                        "_id": []
+                      },
+                      "isUnique": false,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "id_client": [
+                          "[295, 295]"
+                        ],
+                        "date_commande": [
+                          "[MaxKey, MinKey]"
+                        ],
+                        "_id": [
+                          "[MinKey, MaxKey]"
+                        ]
+                      }
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1144,
+                  "executionTimeMillis": 1420,
+                  "totalKeysExamined": 1144,
+                  "totalDocsExamined": 1144,
+                  "executionStages": {
+                    "stage": "FETCH",
+                    "nReturned": 1144,
+                    "executionTimeMillisEstimate": 5,
+                    "works": 1145,
+                    "advanced": 1144,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 2,
+                    "restoreState": 2,
+                    "isEOF": 1,
+                    "docsExamined": 1144,
+                    "alreadyHasObj": 0,
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "nReturned": 1144,
+                      "executionTimeMillisEstimate": 0,
+                      "works": 1145,
+                      "advanced": 1144,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 2,
+                      "restoreState": 2,
+                      "isEOF": 1,
+                      "keyPattern": {
+                        "id_client": 1,
+                        "date_commande": -1,
+                        "_id": 1
+                      },
+                      "indexName": "idx_commandes_client_date",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "id_client": [],
+                        "date_commande": [],
+                        "_id": []
+                      },
+                      "isUnique": false,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "id_client": [
+                          "[295, 295]"
+                        ],
+                        "date_commande": [
+                          "[MaxKey, MinKey]"
+                        ],
+                        "_id": [
+                          "[MinKey, MaxKey]"
+                        ]
+                      },
+                      "keysExamined": 1144,
+                      "seeks": 1,
+                      "dupsTested": 0,
+                      "dupsDropped": 0
+                    }
+                  }
+                }
+              },
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 14
+            },
+            {
+              "$lookup": {
+                "from": "paiements",
+                "as": "paiement",
+                "localField": "_id",
+                "foreignField": "id_commande",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 1144,
+              "totalKeysExamined": 1144,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "uq_paiement_commande"
+              ],
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 1419
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "paiement.date_paiement": -1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 695281,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 1419
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "id_client": 295
+                }
+              },
+              {
+                "$lookup": {
+                  "from": "paiements",
+                  "localField": "_id",
+                  "foreignField": "id_commande",
+                  "as": "paiement"
+                }
+              },
+              {
+                "$unwind": "$paiement"
+              },
+              {
+                "$sort": {
+                  "paiement.date_paiement": -1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716048, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716048, 1)"
+        }
+      },
+      "Q8": {
+        "collection": "stocks",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_ref_1m.stocks",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "$expr": {
+                      "$lte": [
+                        "$quantite",
+                        "$seuil_alerte"
+                      ]
+                    }
+                  },
+                  "queryHash": "30129D85",
+                  "planCacheKey": "30129D85",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "$expr": {
+                        "$lte": [
+                          "$quantite",
+                          "$seuil_alerte"
+                        ]
+                      }
+                    },
+                    "direction": "forward"
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 22,
+                  "executionTimeMillis": 11,
+                  "totalKeysExamined": 0,
+                  "totalDocsExamined": 500,
+                  "executionStages": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "$expr": {
+                        "$lte": [
+                          "$quantite",
+                          "$seuil_alerte"
+                        ]
+                      }
+                    },
+                    "nReturned": 22,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 501,
+                    "advanced": 22,
+                    "needTime": 478,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 1,
+                    "isEOF": 1,
+                    "direction": "forward",
+                    "docsExamined": 500
+                  }
+                }
+              },
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 0
+            },
+            {
+              "$lookup": {
+                "from": "produits",
+                "as": "produit",
+                "localField": "_id",
+                "foreignField": "_id",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 22,
+              "totalKeysExamined": 22,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "_id_"
+              ],
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 7
+            },
+            {
+              "$lookup": {
+                "from": "categories",
+                "as": "categorie",
+                "localField": "produit.id_categorie",
+                "foreignField": "_id",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 22,
+              "totalKeysExamined": 22,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "_id_"
+              ],
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 9
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "quantite": 1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 16658,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 9
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "stocks",
+            "pipeline": [
+              {
+                "$match": {
+                  "$expr": {
+                    "$lte": [
+                      "$quantite",
+                      "$seuil_alerte"
+                    ]
+                  }
+                }
+              },
+              {
+                "$lookup": {
+                  "from": "produits",
+                  "localField": "_id",
+                  "foreignField": "_id",
+                  "as": "produit"
+                }
+              },
+              {
+                "$unwind": "$produit"
+              },
+              {
+                "$lookup": {
+                  "from": "categories",
+                  "localField": "produit.id_categorie",
+                  "foreignField": "_id",
+                  "as": "categorie"
+                }
+              },
+              {
+                "$unwind": "$categorie"
+              },
+              {
+                "$sort": {
+                  "quantite": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_ref_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716048, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716048, 1)"
+        }
+      }
+    },
+    "embedded": {
+      "database": "ecommerce_emb_1m",
+      "_parameters": "{\"ancien_prix\": \"2913.96\", \"ancien_statut\": \"EN_ATTENTE\", \"date_debut\": \"2025-12-24 23:56:41\", \"date_fin\": \"2026-01-01 23:56:41\", \"id_client\": 295, \"id_commande\": 1, \"id_produit\": 1, \"nouveau_prix\": \"2913.97\", \"nouveau_statut\": \"ANNULEE\", \"strategy\": \"deterministic_v2\"}",
+      "Q1": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "queryPlanner": {
+            "namespace": "ecommerce_emb_1m.commandes",
+            "indexFilterSet": false,
+            "parsedQuery": {
+              "client.id_client": {
+                "$eq": 295
+              }
+            },
+            "queryHash": "9CEF66E9",
+            "planCacheKey": "CAEA2389",
+            "optimizedPipeline": true,
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "winningPlan": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "client.id_client": 1,
+                  "date_commande": -1,
+                  "_id": 1
+                },
+                "indexName": "idx_emb_client_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "client.id_client": [],
+                  "date_commande": [],
+                  "_id": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "client.id_client": [
+                    "[295, 295]"
+                  ],
+                  "date_commande": [
+                    "[MaxKey, MinKey]"
+                  ],
+                  "_id": [
+                    "[MinKey, MaxKey]"
+                  ]
+                }
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 1144,
+            "executionTimeMillis": 205,
+            "totalKeysExamined": 1144,
+            "totalDocsExamined": 1144,
+            "executionStages": {
+              "stage": "FETCH",
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 194,
+              "works": 1145,
+              "advanced": 1144,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 14,
+              "restoreState": 14,
+              "isEOF": 1,
+              "docsExamined": 1144,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 1144,
+                "executionTimeMillisEstimate": 0,
+                "works": 1145,
+                "advanced": 1144,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 14,
+                "restoreState": 14,
+                "isEOF": 1,
+                "keyPattern": {
+                  "client.id_client": 1,
+                  "date_commande": -1,
+                  "_id": 1
+                },
+                "indexName": "idx_emb_client_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "client.id_client": [],
+                  "date_commande": [],
+                  "_id": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "client.id_client": [
+                    "[295, 295]"
+                  ],
+                  "date_commande": [
+                    "[MaxKey, MinKey]"
+                  ],
+                  "_id": [
+                    "[MinKey, MaxKey]"
+                  ]
+                },
+                "keysExamined": 1144,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "client.id_client": 295
+                }
+              },
+              {
+                "$sort": {
+                  "date_commande": -1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716058, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716058, 1)"
+        }
+      },
+      "Q2": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_emb_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "_id": {
+                      "$eq": 1
+                    }
+                  },
+                  "queryHash": "58F0F49D",
+                  "planCacheKey": "C25D1980",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "IDHACK"
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1,
+                  "executionTimeMillis": 0,
+                  "totalKeysExamined": 1,
+                  "totalDocsExamined": 1,
+                  "executionStages": {
+                    "stage": "IDHACK",
+                    "nReturned": 1,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 2,
+                    "advanced": 1,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 1,
+                    "isEOF": 1,
+                    "keysExamined": 1,
+                    "docsExamined": 1
+                  }
+                }
+              },
+              "nReturned": 1,
+              "executionTimeMillisEstimate": 0
+            },
+            {
+              "$unwind": {
+                "path": "$lignes_commande"
+              },
+              "nReturned": 2,
+              "executionTimeMillisEstimate": 0
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "_id": 1
+                }
+              },
+              {
+                "$unwind": "$lignes_commande"
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716058, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716058, 1)"
+        }
+      },
+      "Q3": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "queryPlanner": {
+            "namespace": "ecommerce_emb_1m.commandes",
+            "indexFilterSet": false,
+            "parsedQuery": {
+              "$and": [
+                {
+                  "date_commande": {
+                    "$lt": "2026-01-01T23:56:41"
+                  }
+                },
+                {
+                  "date_commande": {
+                    "$gte": "2025-12-24T23:56:41"
+                  }
+                }
+              ]
+            },
+            "queryHash": "937B259F",
+            "planCacheKey": "647A7586",
+            "optimizedPipeline": true,
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "winningPlan": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "date_commande": 1
+                },
+                "indexName": "idx_emb_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "date_commande": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "date_commande": [
+                    "[new Date(1766620601000), new Date(1767311801000))"
+                  ]
+                }
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 4796,
+            "executionTimeMillis": 771,
+            "totalKeysExamined": 4796,
+            "totalDocsExamined": 4796,
+            "executionStages": {
+              "stage": "FETCH",
+              "nReturned": 4796,
+              "executionTimeMillisEstimate": 757,
+              "works": 4797,
+              "advanced": 4796,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 49,
+              "restoreState": 49,
+              "isEOF": 1,
+              "docsExamined": 4796,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 4796,
+                "executionTimeMillisEstimate": 20,
+                "works": 4797,
+                "advanced": 4796,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 49,
+                "restoreState": 49,
+                "isEOF": 1,
+                "keyPattern": {
+                  "date_commande": 1
+                },
+                "indexName": "idx_emb_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "date_commande": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "date_commande": [
+                    "[new Date(1766620601000), new Date(1767311801000))"
+                  ]
+                },
+                "keysExamined": 4796,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            }
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "date_commande": {
+                    "$gte": "2025-12-24T23:56:41",
+                    "$lt": "2026-01-01T23:56:41"
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "date_commande": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716058, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716058, 1)"
+        }
+      },
+      "Q4": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_emb_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "paiement.statut": {
+                      "$eq": "ACCEPTE"
+                    }
+                  },
+                  "queryHash": "04E767C8",
+                  "planCacheKey": "53D4D964",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "PROJECTION_DEFAULT",
+                    "transformBy": {
+                      "paiement.date_paiement": 1,
+                      "paiement.montant": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "FETCH",
+                      "inputStage": {
+                        "stage": "IXSCAN",
+                        "keyPattern": {
+                          "paiement.statut": 1,
+                          "paiement.date_paiement": 1
+                        },
+                        "indexName": "idx_emb_paiement_statut_date",
+                        "isMultiKey": false,
+                        "multiKeyPaths": {
+                          "paiement.statut": [],
+                          "paiement.date_paiement": []
+                        },
+                        "isUnique": false,
+                        "isSparse": false,
+                        "isPartial": false,
+                        "indexVersion": 2,
+                        "direction": "forward",
+                        "indexBounds": {
+                          "paiement.statut": [
+                            "[\"ACCEPTE\", \"ACCEPTE\"]"
+                          ],
+                          "paiement.date_paiement": [
+                            "[MinKey, MaxKey]"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 849426,
+                  "executionTimeMillis": 133865,
+                  "totalKeysExamined": 849426,
+                  "totalDocsExamined": 849426,
+                  "executionStages": {
+                    "stage": "PROJECTION_DEFAULT",
+                    "nReturned": 849426,
+                    "executionTimeMillisEstimate": 128112,
+                    "works": 849427,
+                    "advanced": 849426,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 8345,
+                    "restoreState": 8345,
+                    "isEOF": 1,
+                    "transformBy": {
+                      "paiement.date_paiement": 1,
+                      "paiement.montant": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "FETCH",
+                      "nReturned": 849426,
+                      "executionTimeMillisEstimate": 124740,
+                      "works": 849427,
+                      "advanced": 849426,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 8345,
+                      "restoreState": 8345,
+                      "isEOF": 1,
+                      "docsExamined": 849426,
+                      "alreadyHasObj": 0,
+                      "inputStage": {
+                        "stage": "IXSCAN",
+                        "nReturned": 849426,
+                        "executionTimeMillisEstimate": 4061,
+                        "works": 849427,
+                        "advanced": 849426,
+                        "needTime": 0,
+                        "needYield": 0,
+                        "saveState": 8345,
+                        "restoreState": 8345,
+                        "isEOF": 1,
+                        "keyPattern": {
+                          "paiement.statut": 1,
+                          "paiement.date_paiement": 1
+                        },
+                        "indexName": "idx_emb_paiement_statut_date",
+                        "isMultiKey": false,
+                        "multiKeyPaths": {
+                          "paiement.statut": [],
+                          "paiement.date_paiement": []
+                        },
+                        "isUnique": false,
+                        "isSparse": false,
+                        "isPartial": false,
+                        "indexVersion": 2,
+                        "direction": "forward",
+                        "indexBounds": {
+                          "paiement.statut": [
+                            "[\"ACCEPTE\", \"ACCEPTE\"]"
+                          ],
+                          "paiement.date_paiement": [
+                            "[MinKey, MaxKey]"
+                          ]
+                        },
+                        "keysExamined": 849426,
+                        "seeks": 1,
+                        "dupsTested": 0,
+                        "dupsDropped": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "nReturned": 849426,
+              "executionTimeMillisEstimate": 131164
+            },
+            {
+              "$group": {
+                "_id": {
+                  "annee": {
+                    "$year": {
+                      "date": "$paiement.date_paiement"
+                    }
+                  },
+                  "mois": {
+                    "$month": {
+                      "date": "$paiement.date_paiement"
+                    }
+                  }
+                },
+                "nombre_paiements": {
+                  "$sum": {
+                    "$const": 1
+                  }
+                },
+                "chiffre_affaires": {
+                  "$sum": "$paiement.montant"
+                }
+              },
+              "maxAccumulatorMemoryUsageBytes": {
+                "nombre_paiements": 4704,
+                "chiffre_affaires": 4704
+              },
+              "totalOutputDataSizeBytes": 27146,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "numBytesSpilledEstimate": 0,
+              "spilledRecords": 0,
+              "nReturned": 49,
+              "executionTimeMillisEstimate": 133856
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "_id.annee": 1,
+                  "_id.mois": 1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 31066,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 49,
+              "executionTimeMillisEstimate": 133856
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "paiement.statut": "ACCEPTE"
+                }
+              },
+              {
+                "$group": {
+                  "_id": {
+                    "annee": {
+                      "$year": "$paiement.date_paiement"
+                    },
+                    "mois": {
+                      "$month": "$paiement.date_paiement"
+                    }
+                  },
+                  "nombre_paiements": {
+                    "$sum": 1
+                  },
+                  "chiffre_affaires": {
+                    "$sum": "$paiement.montant"
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "_id.annee": 1,
+                  "_id.mois": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716188, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716188, 1)"
+        }
+      },
+      "Q5": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_emb_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {},
+                  "queryHash": "BEFA6E4A",
+                  "planCacheKey": "AC16FA58",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "transformBy": {
+                      "lignes_commande": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "COLLSCAN",
+                      "direction": "forward"
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1000000,
+                  "executionTimeMillis": 8663,
+                  "totalKeysExamined": 0,
+                  "totalDocsExamined": 1000000,
+                  "executionStages": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "nReturned": 1000000,
+                    "executionTimeMillisEstimate": 704,
+                    "works": 1000001,
+                    "advanced": 1000000,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1143,
+                    "restoreState": 1143,
+                    "isEOF": 1,
+                    "transformBy": {
+                      "lignes_commande": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "COLLSCAN",
+                      "nReturned": 1000000,
+                      "executionTimeMillisEstimate": 472,
+                      "works": 1000001,
+                      "advanced": 1000000,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 1143,
+                      "restoreState": 1143,
+                      "isEOF": 1,
+                      "direction": "forward",
+                      "docsExamined": 1000000
+                    }
+                  }
+                }
+              },
+              "nReturned": 1000000,
+              "executionTimeMillisEstimate": 3577
+            },
+            {
+              "$unwind": {
+                "path": "$lignes_commande"
+              },
+              "nReturned": 3002125,
+              "executionTimeMillisEstimate": 5900
+            },
+            {
+              "$group": {
+                "_id": "$lignes_commande.id_produit",
+                "nom_produit": {
+                  "$first": "$lignes_commande.nom_produit"
+                },
+                "quantite_vendue": {
+                  "$sum": "$lignes_commande.quantite"
+                }
+              },
+              "maxAccumulatorMemoryUsageBytes": {
+                "nom_produit": 36000,
+                "quantite_vendue": 48000
+              },
+              "totalOutputDataSizeBytes": 138500,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "numBytesSpilledEstimate": 0,
+              "spilledRecords": 0,
+              "nReturned": 500,
+              "executionTimeMillisEstimate": 8654
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "quantite_vendue": -1,
+                  "_id": 1
+                },
+                "limit": 10
+              },
+              "totalDataSizeSortedBytesEstimate": 3570,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 10,
+              "executionTimeMillisEstimate": 8654
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$unwind": "$lignes_commande"
+              },
+              {
+                "$group": {
+                  "_id": "$lignes_commande.id_produit",
+                  "nom_produit": {
+                    "$first": "$lignes_commande.nom_produit"
+                  },
+                  "quantite_vendue": {
+                    "$sum": "$lignes_commande.quantite"
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "quantite_vendue": -1,
+                  "_id": 1
+                }
+              },
+              {
+                "$limit": 10
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716198, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716198, 1)"
+        }
+      },
+      "Q6": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_emb_1m.commandes",
+                  "indexFilterSet": false,
+                  "parsedQuery": {},
+                  "queryHash": "469CF0F1",
+                  "planCacheKey": "2107950B",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "transformBy": {
+                      "montant_total": 1,
+                      "statut": 1,
+                      "ville_livraison": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "COLLSCAN",
+                      "direction": "forward"
+                    }
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 1000000,
+                  "executionTimeMillis": 4389,
+                  "totalKeysExamined": 0,
+                  "totalDocsExamined": 1000000,
+                  "executionStages": {
+                    "stage": "PROJECTION_SIMPLE",
+                    "nReturned": 1000000,
+                    "executionTimeMillisEstimate": 533,
+                    "works": 1000001,
+                    "advanced": 1000000,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1075,
+                    "restoreState": 1075,
+                    "isEOF": 1,
+                    "transformBy": {
+                      "montant_total": 1,
+                      "statut": 1,
+                      "ville_livraison": 1,
+                      "_id": 0
+                    },
+                    "inputStage": {
+                      "stage": "COLLSCAN",
+                      "nReturned": 1000000,
+                      "executionTimeMillisEstimate": 366,
+                      "works": 1000001,
+                      "advanced": 1000000,
+                      "needTime": 0,
+                      "needYield": 0,
+                      "saveState": 1075,
+                      "restoreState": 1075,
+                      "isEOF": 1,
+                      "direction": "forward",
+                      "docsExamined": 1000000
+                    }
+                  }
+                }
+              },
+              "nReturned": 1000000,
+              "executionTimeMillisEstimate": 2935
+            },
+            {
+              "$group": {
+                "_id": "$ville_livraison",
+                "nombre_commandes": {
+                  "$sum": {
+                    "$const": 1
+                  }
+                },
+                "chiffre_affaires": {
+                  "$sum": {
+                    "$cond": [
+                      {
+                        "$in": [
+                          "$statut",
+                          {
+                            "$const": [
+                              "PAYEE",
+                              "EXPEDIEE",
+                              "LIVREE"
+                            ]
+                          }
+                        ]
+                      },
+                      "$montant_total",
+                      {
+                        "$const": 0
+                      }
+                    ]
+                  }
+                }
+              },
+              "maxAccumulatorMemoryUsageBytes": {
+                "nombre_commandes": 960,
+                "chiffre_affaires": 960
+              },
+              "totalOutputDataSizeBytes": 3090,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "numBytesSpilledEstimate": 0,
+              "spilledRecords": 0,
+              "nReturned": 10,
+              "executionTimeMillisEstimate": 4388
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "nombre_commandes": -1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 3170,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 10,
+              "executionTimeMillisEstimate": 4388
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$group": {
+                  "_id": "$ville_livraison",
+                  "nombre_commandes": {
+                    "$sum": 1
+                  },
+                  "chiffre_affaires": {
+                    "$sum": {
+                      "$cond": [
+                        {
+                          "$in": [
+                            "$statut",
+                            [
+                              "PAYEE",
+                              "EXPEDIEE",
+                              "LIVREE"
+                            ]
+                          ]
+                        },
+                        "$montant_total",
+                        0
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "nombre_commandes": -1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716208, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716208, 1)"
+        }
+      },
+      "Q7": {
+        "collection": "commandes",
+        "explain": {
+          "explainVersion": "1",
+          "queryPlanner": {
+            "namespace": "ecommerce_emb_1m.commandes",
+            "indexFilterSet": false,
+            "parsedQuery": {
+              "$and": [
+                {
+                  "client.id_client": {
+                    "$eq": 295
+                  }
+                },
+                {
+                  "paiement": {
+                    "$type": [
+                      3
+                    ]
+                  }
+                }
+              ]
+            },
+            "queryHash": "53FF7129",
+            "planCacheKey": "02A91D2B",
+            "optimizedPipeline": true,
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "winningPlan": {
+              "stage": "SORT",
+              "sortPattern": {
+                "paiement.date_paiement": -1
+              },
+              "memLimit": 104857600,
+              "type": "simple",
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "paiement": {
+                    "$type": [
+                      3
+                    ]
+                  }
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "client.id_client": 1,
+                    "date_commande": -1,
+                    "_id": 1
+                  },
+                  "indexName": "idx_emb_client_date",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "client.id_client": [],
+                    "date_commande": [],
+                    "_id": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "client.id_client": [
+                      "[295, 295]"
+                    ],
+                    "date_commande": [
+                      "[MaxKey, MinKey]"
+                    ],
+                    "_id": [
+                      "[MinKey, MaxKey]"
+                    ]
+                  }
+                }
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 1144,
+            "executionTimeMillis": 160,
+            "totalKeysExamined": 1144,
+            "totalDocsExamined": 1144,
+            "executionStages": {
+              "stage": "SORT",
+              "nReturned": 1144,
+              "executionTimeMillisEstimate": 155,
+              "works": 2290,
+              "advanced": 1144,
+              "needTime": 1145,
+              "needYield": 0,
+              "saveState": 11,
+              "restoreState": 11,
+              "isEOF": 1,
+              "sortPattern": {
+                "paiement.date_paiement": -1
+              },
+              "memLimit": 104857600,
+              "type": "simple",
+              "totalDataSizeSorted": 994651,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "paiement": {
+                    "$type": [
+                      3
+                    ]
+                  }
+                },
+                "nReturned": 1144,
+                "executionTimeMillisEstimate": 152,
+                "works": 1145,
+                "advanced": 1144,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 11,
+                "restoreState": 11,
+                "isEOF": 1,
+                "docsExamined": 1144,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 1144,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 1145,
+                  "advanced": 1144,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 11,
+                  "restoreState": 11,
+                  "isEOF": 1,
+                  "keyPattern": {
+                    "client.id_client": 1,
+                    "date_commande": -1,
+                    "_id": 1
+                  },
+                  "indexName": "idx_emb_client_date",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "client.id_client": [],
+                    "date_commande": [],
+                    "_id": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "client.id_client": [
+                      "[295, 295]"
+                    ],
+                    "date_commande": [
+                      "[MaxKey, MinKey]"
+                    ],
+                    "_id": [
+                      "[MinKey, MaxKey]"
+                    ]
+                  },
+                  "keysExamined": 1144,
+                  "seeks": 1,
+                  "dupsTested": 0,
+                  "dupsDropped": 0
+                }
+              }
+            }
+          },
+          "command": {
+            "aggregate": "commandes",
+            "pipeline": [
+              {
+                "$match": {
+                  "client.id_client": 295,
+                  "paiement": {
+                    "$type": "object"
+                  }
+                }
+              },
+              {
+                "$sort": {
+                  "paiement.date_paiement": -1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716208, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716208, 1)"
+        }
+      },
+      "Q8": {
+        "collection": "produits",
+        "explain": {
+          "explainVersion": "1",
+          "stages": [
+            {
+              "$cursor": {
+                "queryPlanner": {
+                  "namespace": "ecommerce_emb_1m.produits",
+                  "indexFilterSet": false,
+                  "parsedQuery": {
+                    "$and": [
+                      {
+                        "stock": {
+                          "$type": [
+                            3
+                          ]
+                        }
+                      },
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$stock.quantite",
+                            "$stock.seuil_alerte"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "queryHash": "67D75650",
+                  "planCacheKey": "67D75650",
+                  "maxIndexedOrSolutionsReached": false,
+                  "maxIndexedAndSolutionsReached": false,
+                  "maxScansToExplodeReached": false,
+                  "winningPlan": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "$and": [
+                        {
+                          "stock": {
+                            "$type": [
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "$expr": {
+                            "$lte": [
+                              "$stock.quantite",
+                              "$stock.seuil_alerte"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "direction": "forward"
+                  },
+                  "rejectedPlans": []
+                },
+                "executionStats": {
+                  "executionSuccess": true,
+                  "nReturned": 22,
+                  "executionTimeMillis": 5,
+                  "totalKeysExamined": 0,
+                  "totalDocsExamined": 500,
+                  "executionStages": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "$and": [
+                        {
+                          "stock": {
+                            "$type": [
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "$expr": {
+                            "$lte": [
+                              "$stock.quantite",
+                              "$stock.seuil_alerte"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "nReturned": 22,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 501,
+                    "advanced": 22,
+                    "needTime": 478,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 1,
+                    "isEOF": 1,
+                    "direction": "forward",
+                    "docsExamined": 500
+                  }
+                }
+              },
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 0
+            },
+            {
+              "$lookup": {
+                "from": "categories",
+                "as": "categorie",
+                "localField": "id_categorie",
+                "foreignField": "_id",
+                "unwinding": {
+                  "preserveNullAndEmptyArrays": false
+                }
+              },
+              "totalDocsExamined": 22,
+              "totalKeysExamined": 22,
+              "collectionScans": 0,
+              "indexesUsed": [
+                "_id_"
+              ],
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 5
+            },
+            {
+              "$sort": {
+                "sortKey": {
+                  "stock.quantite": 1
+                }
+              },
+              "totalDataSizeSortedBytesEstimate": 11136,
+              "usedDisk": false,
+              "spills": 0,
+              "spilledDataStorageSize": 0,
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 5
+            }
+          ],
+          "serverInfo": {
+            "host": "DESKTOP-QERRQV6",
+            "port": 27017,
+            "version": "7.0.14",
+            "gitVersion": "ce59cfc6a3c5e5c067dca0d30697edd68d4f5188"
+          },
+          "serverParameters": {
+            "internalQueryFacetBufferSizeBytes": 104857600,
+            "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+            "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+            "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+            "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+            "internalQueryProhibitBlockingMergeOnMongoS": 0,
+            "internalQueryMaxAddToSetBytes": 104857600,
+            "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+            "internalQueryFrameworkControl": "trySbeRestricted"
+          },
+          "command": {
+            "aggregate": "produits",
+            "pipeline": [
+              {
+                "$match": {
+                  "stock": {
+                    "$type": "object"
+                  },
+                  "$expr": {
+                    "$lte": [
+                      "$stock.quantite",
+                      "$stock.seuil_alerte"
+                    ]
+                  }
+                }
+              },
+              {
+                "$lookup": {
+                  "from": "categories",
+                  "localField": "id_categorie",
+                  "foreignField": "_id",
+                  "as": "categorie"
+                }
+              },
+              {
+                "$unwind": "$categorie"
+              },
+              {
+                "$sort": {
+                  "stock.quantite": 1
+                }
+              }
+            ],
+            "cursor": {},
+            "$db": "ecommerce_emb_1m"
+          },
+          "ok": 1.0,
+          "$clusterTime": {
+            "clusterTime": "Timestamp(1797716208, 1)",
+            "signature": {
+              "hash": "b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+              "keyId": 0
+            }
+          },
+          "operationTime": "Timestamp(1797716208, 1)"
+        }
+      }
+    }
+  }
+}

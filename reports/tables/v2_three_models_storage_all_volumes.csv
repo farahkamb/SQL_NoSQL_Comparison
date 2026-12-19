@@ -1,0 +1,10 @@
+﻿protocol_version,sgbd,model,database,engine,volume_orders,object_count,total_records,logical_bytes,data_bytes,index_bytes,total_bytes,logical_mib,data_mib,index_mib,total_mib,index_share_percent,bytes_per_order,compression_note
+2.0,MySQL,mysql,ecommerce_10k,InnoDB,10000,8,52035,,3981312,5603328,9584640,,3.796875,5.34375,9.140625,58.46,958.464,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MongoDB,references,ecommerce_ref_10k,wiredTiger,10000,8,52035,5554705.0,1961984,2588672,4550656,5.297379,1.871094,2.46875,4.339844,56.89,455.0656,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_10k,wiredTiger,10000,5,11520,8543443.0,2240512,2457600,4698112,8.147662,2.136719,2.34375,4.480469,52.31,469.8112,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MySQL,mysql,ecommerce_100k,InnoDB,100000,8,502552,,28098560,35848192,63946752,,26.796875,34.1875,60.984375,56.06,639.4675,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MongoDB,references,ecommerce_ref_100k,wiredTiger,100000,8,502552,53551070.0,18501632,24453120,42954752,51.07028,17.644531,23.320312,40.964844,56.93,429.5475,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_100k,wiredTiger,100000,5,101520,83467811.0,24719360,27348992,52068352,79.601108,23.574219,26.082031,49.65625,52.53,520.6835,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MySQL,mysql,ecommerce,InnoDB,1000000,8,5004145,,259112960,306970624,566083584,,247.109375,292.75,539.859375,54.23,566.0836,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MongoDB,references,ecommerce_ref_1m,wiredTiger,1000000,8,5004145,533178323.0,185655296,260833280,446488576,508.478473,177.054688,248.75,425.804688,58.42,446.4886,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_1m,wiredTiger,1000000,5,1001520,832240190.0,238161920,286625792,524787712,793.686094,227.128906,273.347656,500.476562,54.62,524.7877,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON

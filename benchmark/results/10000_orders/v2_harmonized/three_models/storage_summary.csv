@@ -1,0 +1,4 @@
+﻿protocol_version,sgbd,model,database,engine,volume_orders,object_count,total_records,logical_bytes,data_bytes,index_bytes,total_bytes,logical_mib,data_mib,index_mib,total_mib,index_share_percent,bytes_per_order,compression_note
+2.0,MySQL,mysql,ecommerce_10k,InnoDB,10000,8,52035,,3981312,5603328,9584640,,3.796875,5.34375,9.140625,58.46,958.464,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MongoDB,references,ecommerce_ref_10k,wiredTiger,10000,8,52035,5554705,1961984,2588672,4550656,5.297379,1.871094,2.46875,4.339844,56.89,455.0656,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_10k,wiredTiger,10000,5,11520,8543443,2240512,2457600,4698112,8.147662,2.136719,2.34375,4.480469,52.31,469.8112,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON

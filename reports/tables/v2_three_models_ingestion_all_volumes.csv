@@ -1,0 +1,33 @@
+﻿protocol_version,volume_orders,seed,batch_size,sgbd,model,database,stage,duration_seconds,duration_ms,status,rows_processed,notes,mysql_database
+2.0,10000,,,MongoDB,both,ecommerce_ref_10k+ecommerce_emb_10k,preliminary_count_verification,0.145005,145.005,SUCCESS,10000,total_migration_wall_s=11.731,ecommerce_10k
+2.0,10000,,,MongoDB,both,ecommerce_ref_10k+ecommerce_emb_10k,validation_integrity,10.888701,10888.701,SUCCESS,52035,"{""reference_errors"": 0, ""embedded_errors"": 0, ""relation_errors"": 0, ""amount_errors"": 0}",ecommerce_10k
+2.0,10000,,,MongoDB,embedded,ecommerce_emb_10k,index_creation,0.586799,586.799,SUCCESS,3,INDEXES_EMBEDDED,ecommerce_10k
+2.0,10000,,,MongoDB,embedded,ecommerce_emb_10k,migration_from_mysql,4.803832,4803.832,SUCCESS,52035,batch_size=1000 (includes Python joins & BSON embedding),ecommerce_10k
+2.0,10000,,,MongoDB,embedded,ecommerce_emb_10k,schema_preparation,1.685834,1685.834,SUCCESS,5,mongodb/schema_embedded.py,ecommerce_10k
+2.0,10000,,,MongoDB,references,ecommerce_ref_10k,index_creation,0.825653,825.653,SUCCESS,4,INDEXES_REFERENCES,ecommerce_10k
+2.0,10000,,,MongoDB,references,ecommerce_ref_10k,migration_from_mysql,4.294873,4294.873,SUCCESS,52035,batch_size=1000,ecommerce_10k
+2.0,10000,,,MongoDB,references,ecommerce_ref_10k,schema_preparation,1.543041,1543.041,SUCCESS,8,mongodb/schema_references.py,ecommerce_10k
+2.0,10000,42.0,1000.0,MySQL,mysql,ecommerce_10k,data_generation_and_load,4.412182,4412.182,SUCCESS,10000,Python generation + MySQL INSERT combined; lignes_commande=30015,
+2.0,10000,42.0,1000.0,MySQL,mysql,ecommerce_10k,index_creation,0.40172,401.719,SUCCESS,2,idx_commandes_date + idx_lignes_produit_quantite_prix,
+2.0,10000,42.0,1000.0,MySQL,mysql,ecommerce_10k,schema_preparation,0.513154,513.154,SUCCESS,8,mysql/schema.sql,
+2.0,10000,42.0,1000.0,MySQL,mysql,ecommerce_10k,validation_integrity,0.125312,125.312,SUCCESS,52035,orphans=0; amounts_equal=True,
+2.0,100000,,,MongoDB,both,ecommerce_ref_100k+ecommerce_emb_100k,preliminary_count_verification,1.234239,1234.239,SUCCESS,100000,total_migration_wall_s=68.423,ecommerce_100k
+2.0,100000,,,MongoDB,both,ecommerce_ref_100k+ecommerce_emb_100k,validation_integrity,86.275263,86275.263,SUCCESS,502552,"{""reference_errors"": 0, ""embedded_errors"": 0, ""relation_errors"": 0, ""amount_errors"": 0}",ecommerce_100k
+2.0,100000,,,MongoDB,embedded,ecommerce_emb_100k,index_creation,2.050986,2050.986,SUCCESS,3,INDEXES_EMBEDDED,ecommerce_100k
+2.0,100000,,,MongoDB,embedded,ecommerce_emb_100k,migration_from_mysql,29.429232,29429.232,SUCCESS,502552,batch_size=2000 (includes Python joins & BSON embedding),ecommerce_100k
+2.0,100000,,,MongoDB,embedded,ecommerce_emb_100k,schema_preparation,1.606755,1606.755,SUCCESS,5,mongodb/schema_embedded.py,ecommerce_100k
+2.0,100000,,,MongoDB,references,ecommerce_ref_100k,index_creation,4.411421,4411.421,SUCCESS,4,INDEXES_REFERENCES,ecommerce_100k
+2.0,100000,,,MongoDB,references,ecommerce_ref_100k,migration_from_mysql,35.10529,35105.29,SUCCESS,502552,batch_size=2000,ecommerce_100k
+2.0,100000,,,MongoDB,references,ecommerce_ref_100k,schema_preparation,1.629857,1629.857,SUCCESS,8,mongodb/schema_references.py,ecommerce_100k
+2.0,100000,42.0,2000.0,MySQL,mysql,ecommerce_100k,analyze_tables,0.144352,144.352,SUCCESS,8,Refresh InnoDB optimizer statistics after bulk load,
+2.0,100000,42.0,2000.0,MySQL,mysql,ecommerce_100k,data_generation_and_load,31.075001,31075.001,SUCCESS,100000,Python generation + MySQL INSERT combined; lignes_commande=300532,
+2.0,100000,42.0,2000.0,MySQL,mysql,ecommerce_100k,index_creation,2.388828,2388.828,SUCCESS,2,idx_commandes_date + idx_lignes_produit_quantite_prix,
+2.0,100000,42.0,2000.0,MySQL,mysql,ecommerce_100k,schema_preparation,0.384537,384.537,SUCCESS,8,mysql/schema.sql,
+2.0,100000,42.0,2000.0,MySQL,mysql,ecommerce_100k,validation_integrity,1.308049,1308.049,SUCCESS,502552,orphans=0; amounts_equal=True,
+2.0,1000000,,,MongoDB,both,ecommerce_ref_1m+ecommerce_emb_1m,preliminary_count_verification,17.4995,17499.5,SUCCESS,1000000,total_migration_wall_s=826.274,ecommerce
+2.0,1000000,,,MongoDB,embedded,ecommerce_emb_1m,index_creation,22.548436,22548.436,SUCCESS,3,INDEXES_EMBEDDED,ecommerce
+2.0,1000000,,,MongoDB,embedded,ecommerce_emb_1m,migration_from_mysql,429.265623,429265.623,SUCCESS,5004145,batch_size=2000 (includes Python joins & BSON embedding),ecommerce
+2.0,1000000,,,MongoDB,embedded,ecommerce_emb_1m,schema_preparation,1.446355,1446.355,SUCCESS,5,mongodb/schema_embedded.py,ecommerce
+2.0,1000000,,,MongoDB,references,ecommerce_ref_1m,index_creation,39.52683,39526.83,SUCCESS,4,INDEXES_REFERENCES,ecommerce
+2.0,1000000,,,MongoDB,references,ecommerce_ref_1m,migration_from_mysql,373.975797,373975.797,SUCCESS,5004145,batch_size=2000,ecommerce
+2.0,1000000,,,MongoDB,references,ecommerce_ref_1m,schema_preparation,1.429211,1429.211,SUCCESS,8,mongodb/schema_references.py,ecommerce

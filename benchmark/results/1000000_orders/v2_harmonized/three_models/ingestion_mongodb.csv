@@ -1,0 +1,8 @@
+﻿protocol_version,volume_orders,mysql_database,sgbd,model,database,stage,duration_seconds,duration_ms,status,rows_processed,notes
+2.0,1000000,ecommerce,MongoDB,references,ecommerce_ref_1m,schema_preparation,1.429211,1429.211,SUCCESS,8,mongodb/schema_references.py
+2.0,1000000,ecommerce,MongoDB,embedded,ecommerce_emb_1m,schema_preparation,1.446355,1446.355,SUCCESS,5,mongodb/schema_embedded.py
+2.0,1000000,ecommerce,MongoDB,references,ecommerce_ref_1m,migration_from_mysql,373.975797,373975.797,SUCCESS,5004145,batch_size=2000
+2.0,1000000,ecommerce,MongoDB,embedded,ecommerce_emb_1m,migration_from_mysql,429.265623,429265.623,SUCCESS,5004145,batch_size=2000 (includes Python joins & BSON embedding)
+2.0,1000000,ecommerce,MongoDB,both,ecommerce_ref_1m+ecommerce_emb_1m,preliminary_count_verification,17.4995,17499.5,SUCCESS,1000000,total_migration_wall_s=826.274
+2.0,1000000,ecommerce,MongoDB,references,ecommerce_ref_1m,index_creation,39.52683,39526.83,SUCCESS,4,INDEXES_REFERENCES
+2.0,1000000,ecommerce,MongoDB,embedded,ecommerce_emb_1m,index_creation,22.548436,22548.436,SUCCESS,3,INDEXES_EMBEDDED

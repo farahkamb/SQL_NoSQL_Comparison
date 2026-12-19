@@ -1,0 +1,22 @@
+﻿protocol_version,sgbd,model,database,object_name,engine,row_count,logical_bytes,data_bytes,index_bytes,total_bytes,total_mib,compression_note
+2.0,MySQL,mysql,ecommerce_100k,clients,InnoDB,1000,,131072,65536,196608,0.1875,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,categories,InnoDB,20,,16384,16384,32768,0.03125,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,produits,InnoDB,500,,49152,16384,65536,0.0625,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,stocks,InnoDB,500,,49152,0,49152,0.046875,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,commandes,InnoDB,100000,,6832128,7372800,14204928,13.546875,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,lignes_commande,InnoDB,300532,,15220736,25739264,40960000,39.0625,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,paiements,InnoDB,100000,,5783552,2637824,8421376,8.03125,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MySQL,mysql,ecommerce_100k,audit_prix,InnoDB,0,,16384,0,16384,0.015625,"InnoDB allocated pages (16 KiB, uncompressed)"
+2.0,MongoDB,references,ecommerce_ref_100k,clients,wiredTiger,1000,159979,57344,118784,176128,0.167969,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,categories,wiredTiger,20,716,20480,40960,61440,0.058594,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,produits,wiredTiger,500,42000,61440,28672,90112,0.085938,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,stocks,wiredTiger,500,23000,28672,28672,57344,0.054688,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,commandes,wiredTiger,100000,13126783,4767744,5476352,10244096,9.769531,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,lignes_commande,wiredTiger,300532,27648944,9461760,9805824,19267584,18.375,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,paiements,wiredTiger,100000,12549648,4083712,8933376,13017088,12.414062,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,references,ecommerce_ref_100k,audit_prix,wiredTiger,0,0,20480,20480,40960,0.039062,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_100k,clients,wiredTiger,1000,159979,57344,122880,180224,0.171875,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_100k,categories,wiredTiger,20,716,20480,40960,61440,0.058594,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_100k,produits,wiredTiger,500,64000,36864,28672,65536,0.0625,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_100k,commandes,wiredTiger,100000,83243116,24600576,27152384,51752960,49.355469,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON
+2.0,MongoDB,embedded,ecommerce_emb_100k,audit_prix,wiredTiger,0,0,4096,4096,8192,0.007812,wiredTiger compressed disk storage (snappy default); logical=uncompressed BSON

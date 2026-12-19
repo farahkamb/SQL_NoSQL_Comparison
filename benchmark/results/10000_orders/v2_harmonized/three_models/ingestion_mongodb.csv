@@ -1,0 +1,9 @@
+﻿protocol_version,volume_orders,mysql_database,sgbd,model,database,stage,duration_seconds,duration_ms,status,rows_processed,notes
+2.0,10000,ecommerce_10k,MongoDB,references,ecommerce_ref_10k,schema_preparation,1.543041,1543.041,SUCCESS,8,mongodb/schema_references.py
+2.0,10000,ecommerce_10k,MongoDB,embedded,ecommerce_emb_10k,schema_preparation,1.685834,1685.834,SUCCESS,5,mongodb/schema_embedded.py
+2.0,10000,ecommerce_10k,MongoDB,references,ecommerce_ref_10k,migration_from_mysql,4.294873,4294.873,SUCCESS,52035,batch_size=1000
+2.0,10000,ecommerce_10k,MongoDB,embedded,ecommerce_emb_10k,migration_from_mysql,4.803832,4803.832,SUCCESS,52035,batch_size=1000 (includes Python joins & BSON embedding)
+2.0,10000,ecommerce_10k,MongoDB,both,ecommerce_ref_10k+ecommerce_emb_10k,preliminary_count_verification,0.145005,145.005,SUCCESS,10000,total_migration_wall_s=11.731
+2.0,10000,ecommerce_10k,MongoDB,references,ecommerce_ref_10k,index_creation,0.825653,825.653,SUCCESS,4,INDEXES_REFERENCES
+2.0,10000,ecommerce_10k,MongoDB,embedded,ecommerce_emb_10k,index_creation,0.586799,586.799,SUCCESS,3,INDEXES_EMBEDDED
+2.0,10000,ecommerce_10k,MongoDB,both,ecommerce_ref_10k+ecommerce_emb_10k,validation_integrity,10.888701,10888.701,SUCCESS,52035,"{""reference_errors"": 0, ""embedded_errors"": 0, ""relation_errors"": 0, ""amount_errors"": 0}"

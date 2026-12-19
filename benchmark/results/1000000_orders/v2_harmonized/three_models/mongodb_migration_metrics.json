@@ -1,0 +1,22 @@
+{
+  "mysql_database": "ecommerce",
+  "db_references": "ecommerce_ref_1m",
+  "db_embedded": "ecommerce_emb_1m",
+  "batch_size": 2000,
+  "source_counts": {
+    "clients": 1000,
+    "categories": 20,
+    "produits": 500,
+    "stocks": 500,
+    "commandes": 1000000,
+    "lignes_commande": 3002125,
+    "paiements": 1000000,
+    "audit_prix": 0
+  },
+  "durations_seconds": {
+    "references_migration": 373.975797,
+    "embedded_migration": 429.265623,
+    "preliminary_count_verification": 17.4995
+  },
+  "status": "SUCCESS"
+}

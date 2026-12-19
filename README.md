@@ -63,7 +63,17 @@ python benchmark/benchmark_explain.py --database ecommerce_10k
 python benchmark/analyze_results.py
 ```
 
-> **Note de disponibilité MongoDB :** lors de la campagne Phase 4 exécutée dans cet environnement, seul MySQL (`26.10.0`) était actif (`10k`, `100k` et `1M` mesurés réellement). Les benchmarks MongoDB v2.0 (`references` et `embedded`) n'ont **pas** été simulés ; ils sont prêts à être exécutés dès qu'un Replica Set MongoDB est disponible et que `MONGO_URI`, `MONGO_DB_REFERENCES` et `MONGO_DB_EMBEDDED` sont renseignés dans `.env`.
+> **Statut expérimental v2.0 (complet sur les 3 modèles et les 3 volumes) :** les campagnes harmonisées **MySQL (`26.10.0`) + MongoDB `references` (`7.0.14`, Replica Set `rs0`) + MongoDB `embedded` (`7.0.14`, Replica Set `rs0`)** ont toutes été exécutées réellement à **10 000**, **100 000** et **1 000 000 commandes** (`1 500` exécutions, `0` erreur, équivalence Q1–Q8 `8/8` sur chaque volume). Voir [reports/BILAN_EXPERIMENTAL_V2.md](reports/BILAN_EXPERIMENTAL_V2.md) pour la synthèse académique complète et [benchmark/PROTOCOL.md](benchmark/PROTOCOL.md) pour le détail du protocole et de la reproductibilité.
+
+## Mise en place MongoDB locale (Replica Set `rs0`, requis pour Q10)
+```powershell
+# Démarrer mongod avec replicaSet rs0 (exemple configuration locale Windows hors dépôt Git)
+mongod --config C:\Users\utilisateur\mongodb-local\mongod.conf
+
+# Initialiser rs0 (une seule fois)
+mongosh --host 127.0.0.1 --port 27017 --eval "rs.initiate({_id:'rs0', members:[{_id:0, host:'127.0.0.1:27017'}]})"
+```
+Renseigner dans `.env` : `MONGO_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0`, `MONGODB_URI` (identique), `MONGO_DB_REFERENCES` et `MONGO_DB_EMBEDDED` (deux bases distinctes). Ne jamais commiter `.env`.
 
 ## Ordre de travail recommandé
 1. Importer et valider le schéma SQL fourni dans `mysql/schema.sql`.

@@ -1,0 +1,79 @@
+﻿protocol_version,sgbd,model,database,volume_orders,query_id,access_types,indexes_used,has_full_scan,estimated_rows_product,keys_examined,docs_or_rows_examined,actual_exec_time_ms,actual_rows_returned,notes
+2.0,MySQL,mysql,ecommerce,1000000,Q1,commandes:index_lookup,commandes.idx_commandes_client,False,1144.0,,,310.0,1144.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q2,lignes_commande:index_lookup; produits:index_lookup,lignes_commande.fk_ligne_commande; produits.PRIMARY,False,2.0,,,1.23,2.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q3,commandes:index_range_scan,commandes.idx_commandes_date,False,4796.0,,,367.0,4796.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q4,paiements:table,NONE,True,997194.0,,,2733.0,49.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q5,produits:table; lignes_commande:index_lookup,lignes_commande.idx_lignes_produit_quantite_prix,True,2987500.0,,,8049.0,10.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q6,commandes:table,NONE,True,996622.0,,,2993.0,10.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q7,commandes:index_lookup; paiements:index_lookup,commandes.idx_commandes_client; paiements.uq_paiement_commande,False,1144.0,,,353.0,1144.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q8,stocks:table; produits:index_lookup; categories:index_lookup,produits.PRIMARY; categories.PRIMARY,True,500.0,,,3.71,22.0,
+2.0,MySQL,mysql,ecommerce,1000000,Q9,,NONE,False,,,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MySQL,mysql,ecommerce,1000000,Q10,,NONE,False,,,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q1,PROJECTION_SIMPLE; FETCH; IXSCAN; $project,commandes.idx_commandes_client_date,False,,1144.0,1144.0,41.0,1144.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q2,IDHACK; $lookup,NONE,False,,1.0,1.0,15.0,1.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q3,FETCH; IXSCAN,commandes.idx_commandes_date,False,,4796.0,4796.0,68.0,4796.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q4,PROJECTION_SIMPLE; FETCH; IXSCAN; $group; $sort,paiements.idx_paiements_statut_date,False,,849426.0,849426.0,8771.0,849426.0,MongoDB executionStats on collection 'paiements'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q5,GROUP; COLLSCAN; $lookup; $sort,NONE,True,,0.0,3002125.0,9500.0,500.0,MongoDB executionStats on collection 'lignes_commande'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q6,PROJECTION_SIMPLE; COLLSCAN; $group; $sort,NONE,True,,0.0,1000000.0,3968.0,1000000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q7,FETCH; IXSCAN; $lookup; $sort,commandes.idx_commandes_client_date,False,,1144.0,1144.0,1420.0,1144.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_1m,1000000,Q8,COLLSCAN; $lookup; $sort,NONE,True,,0.0,500.0,11.0,22.0,MongoDB executionStats on collection 'stocks'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q1,FETCH; IXSCAN,commandes.idx_emb_client_date,False,,1144.0,1144.0,205.0,1144.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q2,IDHACK; $unwind,NONE,False,,1.0,1.0,0.0,1.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q3,FETCH; IXSCAN,commandes.idx_emb_date,False,,4796.0,4796.0,771.0,4796.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q4,PROJECTION_DEFAULT; FETCH; IXSCAN; $group; $sort,commandes.idx_emb_paiement_statut_date,False,,849426.0,849426.0,133865.0,849426.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q5,PROJECTION_SIMPLE; COLLSCAN; $unwind; $group; $sort,NONE,True,,0.0,1000000.0,8663.0,1000000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q6,PROJECTION_SIMPLE; COLLSCAN; $group; $sort,NONE,True,,0.0,1000000.0,4389.0,1000000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q7,SORT; FETCH; IXSCAN,commandes.idx_emb_client_date,False,,1144.0,1144.0,160.0,1144.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_1m,1000000,Q8,COLLSCAN; $lookup; $sort,NONE,True,,0.0,500.0,5.0,22.0,MongoDB executionStats on collection 'produits'
+2.0,MySQL,mysql,ecommerce_100k,100000,Q1,commandes:index_lookup,commandes.idx_commandes_client,False,135.0,,,0.61,135.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q2,lignes_commande:index_lookup; produits:index_lookup,lignes_commande.fk_ligne_commande; produits.PRIMARY,False,3.0,,,0.0305,3.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q3,commandes:index_range_scan,commandes.idx_commandes_date,False,502.0,,,4.79,502.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q4,paiements:table,NONE,True,99847.0,,,182.0,49.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q5,produits:table; lignes_commande:index_lookup,lignes_commande.idx_lignes_produit_quantite_prix,True,315000.0,,,799.0,10.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q6,commandes:table,NONE,True,100084.0,,,240.0,10.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q7,commandes:index_lookup; paiements:index_lookup,commandes.idx_commandes_client; paiements.uq_paiement_commande,False,135.0,,,1.73,135.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q8,stocks:table; produits:index_lookup; categories:index_lookup,produits.PRIMARY; categories.PRIMARY,True,500.0,,,0.25,22.0,
+2.0,MySQL,mysql,ecommerce_100k,100000,Q9,,NONE,False,,,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MySQL,mysql,ecommerce_100k,100000,Q10,,NONE,False,,,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q1,PROJECTION_SIMPLE; FETCH; IXSCAN; $project,commandes.idx_commandes_client_date,False,,135.0,135.0,2.0,135.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q2,IDHACK; $lookup,NONE,False,,1.0,1.0,2.0,1.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q3,FETCH; IXSCAN,commandes.idx_commandes_date,False,,502.0,502.0,1.0,502.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q4,PROJECTION_SIMPLE; FETCH; IXSCAN; $group; $sort,paiements.idx_paiements_statut_date,False,,84772.0,84772.0,558.0,84772.0,MongoDB executionStats on collection 'paiements'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q5,GROUP; COLLSCAN; $lookup; $sort,NONE,True,,0.0,300532.0,721.0,500.0,MongoDB executionStats on collection 'lignes_commande'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q6,PROJECTION_SIMPLE; COLLSCAN; $group; $sort,NONE,True,,0.0,100000.0,333.0,100000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q7,FETCH; IXSCAN; $lookup; $sort,commandes.idx_commandes_client_date,False,,135.0,135.0,38.0,135.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_100k,100000,Q8,COLLSCAN; $lookup; $sort,NONE,True,,0.0,500.0,10.0,22.0,MongoDB executionStats on collection 'stocks'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q1,FETCH; IXSCAN,commandes.idx_emb_client_date,False,,135.0,135.0,1.0,135.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q2,IDHACK; $unwind,NONE,False,,1.0,1.0,0.0,1.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q3,FETCH; IXSCAN,commandes.idx_emb_date,False,,502.0,502.0,2.0,502.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q4,PROJECTION_DEFAULT; FETCH; IXSCAN; $group; $sort,commandes.idx_emb_paiement_statut_date,False,,84772.0,84772.0,797.0,84772.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q5,PROJECTION_SIMPLE; COLLSCAN; $unwind; $group; $sort,NONE,True,,0.0,100000.0,724.0,100000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q6,PROJECTION_SIMPLE; COLLSCAN; $group; $sort,NONE,True,,0.0,100000.0,338.0,100000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q7,SORT; FETCH; IXSCAN,commandes.idx_emb_client_date,False,,135.0,135.0,4.0,135.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_100k,100000,Q8,COLLSCAN; $lookup; $sort,NONE,True,,0.0,500.0,5.0,22.0,MongoDB executionStats on collection 'produits'
+2.0,MySQL,mysql,ecommerce_10k,10000,Q1,commandes:index_lookup,commandes.idx_commandes_client,False,23.0,,,0.114,23.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q2,lignes_commande:index_lookup; produits:index_lookup,lignes_commande.fk_ligne_commande; produits.PRIMARY,False,3.0,,,0.0596,3.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q3,commandes:index_range_scan,commandes.idx_commandes_date,False,62.0,,,0.226,62.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q4,paiements:table,NONE,True,9952.0,,,15.3,49.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q5,produits:table; lignes_commande:index_lookup,lignes_commande.idx_lignes_produit_quantite_prix,True,30500.0,,,68.9,10.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q6,commandes:table,NONE,True,10099.0,,,29.2,10.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q7,commandes:index_lookup; paiements:index_lookup,commandes.idx_commandes_client; paiements.uq_paiement_commande,False,23.0,,,0.247,23.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q8,stocks:table; produits:index_lookup; categories:index_lookup,produits.PRIMARY; categories.PRIMARY,True,500.0,,,0.32,22.0,
+2.0,MySQL,mysql,ecommerce_10k,10000,Q9,,NONE,False,,,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MySQL,mysql,ecommerce_10k,10000,Q10,,NONE,False,,,,,,EXPLAIN JSON only (write statement; Q10 shows UPDATE produits)
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q1,PROJECTION_SIMPLE; FETCH; IXSCAN; $project,commandes.idx_commandes_client_date,False,,23.0,23.0,2.0,23.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q2,IDHACK; $lookup,NONE,False,,1.0,1.0,2.0,1.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q3,FETCH; IXSCAN,commandes.idx_commandes_date,False,,62.0,62.0,1.0,62.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q4,PROJECTION_SIMPLE; FETCH; IXSCAN; $group; $sort,paiements.idx_paiements_statut_date,False,,8469.0,8469.0,62.0,8469.0,MongoDB executionStats on collection 'paiements'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q5,GROUP; COLLSCAN; $lookup; $sort,NONE,True,,0.0,30015.0,153.0,500.0,MongoDB executionStats on collection 'lignes_commande'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q6,PROJECTION_SIMPLE; COLLSCAN; $group; $sort,NONE,True,,0.0,10000.0,39.0,10000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q7,FETCH; IXSCAN; $lookup; $sort,commandes.idx_commandes_client_date,False,,23.0,23.0,4.0,23.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,references,ecommerce_ref_10k,10000,Q8,COLLSCAN; $lookup; $sort,NONE,True,,0.0,500.0,12.0,22.0,MongoDB executionStats on collection 'stocks'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q1,FETCH; IXSCAN,commandes.idx_emb_client_date,False,,23.0,23.0,0.0,23.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q2,IDHACK; $unwind,NONE,False,,1.0,1.0,0.0,1.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q3,FETCH; IXSCAN,commandes.idx_emb_date,False,,62.0,62.0,1.0,62.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q4,PROJECTION_DEFAULT; FETCH; IXSCAN; $group; $sort,commandes.idx_emb_paiement_statut_date,False,,8469.0,8469.0,72.0,8469.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q5,PROJECTION_SIMPLE; COLLSCAN; $unwind; $group; $sort,NONE,True,,0.0,10000.0,73.0,10000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q6,PROJECTION_SIMPLE; COLLSCAN; $group; $sort,NONE,True,,0.0,10000.0,34.0,10000.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q7,SORT; FETCH; IXSCAN,commandes.idx_emb_client_date,False,,23.0,23.0,1.0,23.0,MongoDB executionStats on collection 'commandes'
+2.0,MongoDB,embedded,ecommerce_emb_10k,10000,Q8,COLLSCAN; $lookup; $sort,NONE,True,,0.0,500.0,5.0,22.0,MongoDB executionStats on collection 'produits'

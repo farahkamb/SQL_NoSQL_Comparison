@@ -169,4 +169,19 @@ Exécutée le `2026-12-19` sous **Windows 10 (2 cœurs physiques / 4 logiques, 7
 | `analyze_tables` | *(exécuté ensuite)* | 0.144 |
 | `validation_integrity` | 0.125 | 1.308 |
 
-*(L’intégralité des fichiers CSV bruts, résumés, `storage_details.csv`, `explain_summary.csv`, `explain_plans.json` et `run_metadata.json` est conservée dans chaque dossier `v2_harmonized/`.)*
+## 6. Campagne harmonisée v2.0 complète — 3 modèles (10k, 100k, 1M)
+
+Les résultats complets des trois modèles (**MySQL 26.10.0 InnoDB** + **MongoDB 7.0.14 `references` WiredTiger** + **MongoDB 7.0.14 `embedded` WiredTiger**, Replica Set `rs0`) sont stockés dans des sous-dossiers dédiés sans toucher aux CSV historiques v1 ni aux runs MySQL-only :
+
+| Dossier | Volume | Exécutions (`queries_raw.csv`) | Erreurs | Équivalence Q1–Q8 | Validation |
+|---|---:|---:|---:|---|---|
+| `10000_orders/v2_harmonized/three_models/` | 10 000 | 600 (3w / 20r) | 0 | 8/8 OK | Intégrale doc-par-doc (`all_passed=True`) |
+| `100000_orders/v2_harmonized/three_models/` | 100 000 | 600 (3w / 20r) | 0 | 8/8 OK | Intégrale doc-par-doc (`all_passed=True`) |
+| `1000000_orders/v2_harmonized/three_models/` | 1 000 000 | 300 (2w / 10r) | 0 | 8/8 OK | Comptages + relations + montants exacts (`22 704 056 302,31`) + 1 000 échantillons stratifiés (`all_passed=True`) |
+
+Chaque dossier `three_models/` contient : `queries_raw.csv`, `queries_summary.csv`, `run_metadata.json`, `storage_details.csv`, `storage_summary.csv`, `storage_metadata.json`, `explain_summary.csv`, `explain_plans.json`, `ingestion_mongodb.csv`, `ingestion_mongodb_metadata.json`, `mongodb_migration_metrics.json` et `mongodb_validation_report.json`.
+
+Pour l'analyse complète, les tableaux consolidés et les graphiques comparatifs, consulter :
+- [reports/BILAN_EXPERIMENTAL_V2.md](../../reports/BILAN_EXPERIMENTAL_V2.md)
+- [reports/tables/](../../reports/tables/)
+- [reports/figures/](../../reports/figures/)
