@@ -1,7 +1,6 @@
 
-import os
+import sys
 from pathlib import Path
-from dotenv import load_dotenv
 from pymongo import MongoClient
 
 
@@ -11,17 +10,10 @@ from pymongo import MongoClient
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(ROOT_DIR / ".env")
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-MONGO_URI = os.getenv(
-    "MONGO_URI",
-    "mongodb://localhost:27017"
-)
-
-DB_NAME = os.getenv(
-    "MONGO_DB_REFERENCES",
-    "ecommerce_references"
-)
+from mongodb.config import get_db_references, get_mongo_uri
 
 
 # ==========================================
@@ -341,8 +333,11 @@ SCHEMAS = {
 
 def create_schema():
 
+    mongo_uri = get_mongo_uri()
+    db_name = get_db_references()
+
     client = MongoClient(
-        MONGO_URI,
+        mongo_uri,
         serverSelectionTimeoutMS=5000
     )
 
@@ -356,9 +351,9 @@ def create_schema():
 
         print("Connexion MongoDB reussie")
 
-        db = client[DB_NAME]
+        db = client[db_name]
 
-        print(f"Base de donnees : {DB_NAME}")
+        print(f"Base de donnees : {db_name}")
         print("-" * 60)
 
         existing_collections = db.list_collection_names()

@@ -1,28 +1,19 @@
-import os
+import sys
 from pathlib import Path
 from datetime import timedelta
 from pprint import pprint
-from dotenv import load_dotenv
 from pymongo import MongoClient
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from mongodb.config import get_db_references, get_mongo_uri
 
 try:
     from .queries_common import q9, q10
 except ImportError:
     from queries_common import q9, q10
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT_DIR / ".env")
-
-MONGO_URI = (
-    os.getenv("MONGODB_URI")
-    or os.getenv("MONGO_URI")
-    or "mongodb://localhost:27017"
-)
-
-DB_NAME = os.getenv(
-    "MONGO_DB_REFERENCES",
-    "ecommerce_references"
-)
 
 SOLD_STATUS = ["PAYEE", "EXPEDIEE", "LIVREE"]
 
@@ -297,13 +288,16 @@ def q8(db):
 
 def main():
 
+    mongo_uri = get_mongo_uri()
+    db_name = get_db_references()
+
     with MongoClient(
-        MONGO_URI,
+        mongo_uri,
         serverSelectionTimeoutMS=5000
     ) as client:
 
         client.admin.command("ping")
-        db = client[DB_NAME]
+        db = client[db_name]
 
         print("Connexion MongoDB reussie")
         print(f"Base : {db.name}")

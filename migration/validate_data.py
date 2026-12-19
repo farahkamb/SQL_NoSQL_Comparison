@@ -1,16 +1,20 @@
 
+import sys
 import argparse
 from decimal import Decimal
+from pathlib import Path
 
 import mysql.connector
 from pymongo import MongoClient
 from bson.decimal128 import Decimal128
 
-from mysql_to_mongodb import (
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from mongodb.config import get_mongo_config
+from migration.mysql_to_mongodb import (
     MYSQL_CONFIG,
-    MONGO_URI,
-    DB_REFERENCES,
-    DB_EMBEDDED,
     TABLES,
     convert_row,
     read_batches,
@@ -537,6 +541,8 @@ def main():
     if args.batch_size <= 0:
         parser.error("La taille du lot doit etre positive.")
 
+    mongo_config = get_mongo_config()
+
     connection = None
     mongo = None
 
@@ -548,7 +554,7 @@ def main():
         print("Connexion MySQL reussie.")
 
         mongo = MongoClient(
-            MONGO_URI,
+            mongo_config.uri,
             serverSelectionTimeoutMS=5000
         )
 
@@ -556,8 +562,8 @@ def main():
 
         print("Connexion MongoDB reussie.")
 
-        references = mongo[DB_REFERENCES]
-        embedded = mongo[DB_EMBEDDED]
+        references = mongo[mongo_config.db_references]
+        embedded = mongo[mongo_config.db_embedded]
 
         connection.start_transaction(
             consistent_snapshot=True,

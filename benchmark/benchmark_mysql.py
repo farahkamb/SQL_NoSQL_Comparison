@@ -130,7 +130,7 @@ QUERIES = {
         GROUP BY
             p.id_produit,
             p.nom
-        ORDER BY quantite_vendue DESC
+        ORDER BY quantite_vendue DESC, p.id_produit ASC
         LIMIT 10
     """,
 

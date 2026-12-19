@@ -4,13 +4,18 @@
 import csv
 import math
 import statistics
+import sys
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
 
-from benchmark_mysql import (
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from benchmark.benchmark_mysql import (
     QUERIES,
     execute_read_query,
     get_connection,

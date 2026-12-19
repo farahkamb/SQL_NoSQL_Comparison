@@ -201,7 +201,7 @@ def test_read_queries(cursor, params):
         JOIN produits p
             ON l.id_produit = p.id_produit
         GROUP BY p.id_produit, p.nom
-        ORDER BY quantite_vendue DESC
+        ORDER BY quantite_vendue DESC, p.id_produit ASC
         LIMIT 10
     """
 

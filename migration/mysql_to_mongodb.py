@@ -1,5 +1,6 @@
 
 import os
+import sys
 import argparse
 from pathlib import Path
 from datetime import date, datetime
@@ -14,6 +15,11 @@ from dotenv import load_dotenv
 
 # Configuration
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from mongodb.config import get_mongo_config
+
 load_dotenv(ROOT_DIR / ".env")
 
 MYSQL_CONFIG = {
@@ -24,19 +30,18 @@ MYSQL_CONFIG = {
     "database": os.getenv("MYSQL_DATABASE", "ecommerce")
 }
 
-MONGO_URI = (
-    os.getenv("MONGODB_URI")
-    or os.getenv("MONGO_URI")
-    or "mongodb://localhost:27017/"
-)
 
-DB_REFERENCES = os.getenv(
-    "MONGO_DB_REFERENCES", "ecommerce_references"
-)
-
-DB_EMBEDDED = os.getenv(
-    "MONGO_DB_EMBEDDED", "ecommerce_embedded"
-)
+def __getattr__(name):
+    """Resolution paresseuse pour compatibilite avec les scripts existants."""
+    if name in {"MONGO_URI", "DB_REFERENCES", "DB_EMBEDDED"}:
+        config = get_mongo_config()
+        mapping = {
+            "MONGO_URI": config.uri,
+            "DB_REFERENCES": config.db_references,
+            "DB_EMBEDDED": config.db_embedded,
+        }
+        return mapping[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 TABLES = {
     "clients": "id_client",
@@ -410,24 +415,50 @@ def verify_counts(expected, references, embedded):
 
 
 # Programme principal
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description="Migration des donnees MySQL vers les deux modeles MongoDB."
+    )
+
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=1000,
+        help="Nombre de documents lus et inseres par lot (defaut : 1000)."
+    )
+
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help=(
+            "Autorise la suppression des donnees existantes dans MongoDB "
+            "avant migration (demande confirmation interactive sauf avec --yes)."
+        )
+    )
+
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help=(
+            "Mode non interactif : confirme automatiquement la suppression "
+            "des anciennes donnees. Doit obligatoirement etre combine avec --replace."
+        )
+    )
+
+    return parser
+
+
 def main():
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--batch-size", type=int, default=1000
-    )
-
-    parser.add_argument(
-        "--replace", action="store_true"
-    )
-
+    parser = build_parser()
     args = parser.parse_args()
 
     if args.batch_size <= 0:
         parser.error("La taille du lot doit etre positive.")
 
-    if DB_REFERENCES == DB_EMBEDDED:
-        raise ValueError("Les deux bases MongoDB doivent etre distinctes.")
+    if args.yes and not args.replace:
+        parser.error("--yes doit etre utilise avec --replace.")
+
+    mongo_config = get_mongo_config()
 
     connection = None
     mongo = None
@@ -438,15 +469,15 @@ def main():
         print("Connexion MySQL reussie.")
 
         mongo = MongoClient(
-            MONGO_URI, serverSelectionTimeoutMS=5000
+            mongo_config.uri, serverSelectionTimeoutMS=5000
         )
 
         mongo.admin.command("ping")
 
         print("Connexion MongoDB reussie.")
 
-        references = mongo[DB_REFERENCES]
-        embedded = mongo[DB_EMBEDDED]
+        references = mongo[mongo_config.db_references]
+        embedded = mongo[mongo_config.db_embedded]
 
         if not set(TABLES).issubset(
             references.list_collection_names()
@@ -502,13 +533,19 @@ def main():
 
             print("\nATTENTION : remplacement des donnees MongoDB.")
 
-            confirmation = input(
-                "Confirmer la suppression des anciennes donnees (OUI) : "
-            )
+            if args.yes:
+                print(
+                    "Mode non interactif actif (--replace --yes) : "
+                    "remplacement des anciennes donnees confirme."
+                )
+            else:
+                confirmation = input(
+                    "Confirmer la suppression des anciennes donnees (OUI) : "
+                )
 
-            if confirmation.strip() != "OUI":
-                print("Migration annulee.")
-                return
+                if confirmation.strip() != "OUI":
+                    print("Migration annulee.")
+                    return
 
             for table in TABLES:
                 references[table].delete_many({})

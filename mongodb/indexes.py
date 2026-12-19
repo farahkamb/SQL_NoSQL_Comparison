@@ -1,8 +1,7 @@
 
-import os
+import sys
 import argparse
 from pathlib import Path
-from dotenv import load_dotenv
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
 
@@ -11,22 +10,11 @@ from pymongo import MongoClient, ASCENDING, DESCENDING
 # ==========================================
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT_DIR / ".env")
 
-MONGO_URI = os.getenv(
-    "MONGO_URI",
-    "mongodb://localhost:27017"
-)
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-DB_REFERENCES = os.getenv(
-    "MONGO_DB_REFERENCES",
-    "ecommerce_references"
-)
-
-DB_EMBEDDED = os.getenv(
-    "MONGO_DB_EMBEDDED",
-    "ecommerce_embedded"
-)
+from mongodb.config import get_mongo_config
 
 
 # ==========================================
@@ -203,8 +191,10 @@ def main():
 
     args = parser.parse_args()
 
+    mongo_config = get_mongo_config()
+
     with MongoClient(
-        MONGO_URI,
+        mongo_config.uri,
         serverSelectionTimeoutMS=5000
     ) as client:
 
@@ -215,13 +205,8 @@ def main():
         print("=" * 60)
         print("Connexion MongoDB reussie")
 
-        if DB_REFERENCES == DB_EMBEDDED:
-            raise RuntimeError(
-                "Les deux bases doivent etre differentes."
-            )
-
-        ref = client[DB_REFERENCES]
-        emb = client[DB_EMBEDDED]
+        ref = client[mongo_config.db_references]
+        emb = client[mongo_config.db_embedded]
 
         models = [
             (ref, INDEXES_REFERENCES),
