@@ -11,3 +11,4 @@ __pycache__/
 Thumbs.db
 *.log
 benchmark/results/*.tmp
+.history/
