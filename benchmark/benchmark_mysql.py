@@ -1,5 +1,5 @@
 
-import os
+import sys
 import csv
 import time
 import statistics
@@ -9,7 +9,6 @@ from decimal import Decimal
 from datetime import datetime
 
 import mysql.connector
-from dotenv import load_dotenv
 
 
 # ============================================================
@@ -17,7 +16,10 @@ from dotenv import load_dotenv
 # ============================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(PROJECT_ROOT / ".env")
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from common.mysql_config import get_mysql_config  # noqa: E402
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -33,17 +35,8 @@ DEFAULT_WARMUPS = 1
 # MYSQL CONNECTION
 # ============================================================
 
-def get_connection():
-    connection = mysql.connector.connect(
-        host=os.getenv("MYSQL_HOST"),
-        port=int(os.getenv("MYSQL_PORT", 3306)),
-        database=os.getenv("MYSQL_DATABASE"),
-        user=os.getenv("MYSQL_USER"),
-        password=os.getenv("MYSQL_PASSWORD"),
-        autocommit=True
-    )
-
-    return connection
+def get_connection(database=None):
+    return mysql.connector.connect(**get_mysql_config(database=database, autocommit=True))
 
 
 # ============================================================

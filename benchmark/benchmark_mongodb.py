@@ -21,13 +21,10 @@ from bson.decimal128 import Decimal128
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-sys.path.insert(0, str(ROOT_DIR))
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from migration.mysql_to_mongodb import (
-    MONGO_URI,
-    DB_REFERENCES,
-    DB_EMBEDDED
-)
+from mongodb.config import get_mongo_config
 
 from mongodb import queries_references as ref
 from mongodb import queries_embedded as emb
@@ -792,8 +789,10 @@ def main():
     print("BENCHMARK DES PERFORMANCES MONGODB")
     print("=" * 70)
 
+    mongo_config = get_mongo_config()
+
     with MongoClient(
-        MONGO_URI,
+        mongo_config.uri,
         serverSelectionTimeoutMS=5000
     ) as mongo:
 
@@ -801,8 +800,8 @@ def main():
 
         print("Connexion MongoDB reussie")
 
-        db_ref = mongo[DB_REFERENCES]
-        db_emb = mongo[DB_EMBEDDED]
+        db_ref = mongo[mongo_config.db_references]
+        db_emb = mongo[mongo_config.db_embedded]
 
         models = [
             {

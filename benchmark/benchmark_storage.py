@@ -14,14 +14,13 @@ from pymongo import MongoClient
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-sys.path.insert(0, str(ROOT_DIR))
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from migration.mysql_to_mongodb import (
-    MYSQL_CONFIG,
-    MONGO_URI,
-    DB_REFERENCES,
-    DB_EMBEDDED
-)
+from mongodb.config import get_mongo_config
+from common.mysql_config import get_mysql_config
+
+MYSQL_CONFIG = get_mysql_config()
 
 
 RESULTS_DIR = ROOT_DIR / "benchmark" / "results"
@@ -470,12 +469,14 @@ def main():
     print("BENCHMARK DU STOCKAGE SQL / NOSQL")
     print("=" * 75)
 
+    mongo_config = get_mongo_config()
+
     conn = mysql.connector.connect(**MYSQL_CONFIG)
 
     try:
 
         with MongoClient(
-            MONGO_URI,
+            mongo_config.uri,
             serverSelectionTimeoutMS=5000
         ) as mongo:
 
@@ -484,8 +485,8 @@ def main():
             print("Connexion MySQL : OK")
             print("Connexion MongoDB : OK")
 
-            db_ref = mongo[DB_REFERENCES]
-            db_emb = mongo[DB_EMBEDDED]
+            db_ref = mongo[mongo_config.db_references]
+            db_emb = mongo[mongo_config.db_embedded]
 
             check(
                 db_ref.name != db_emb.name,

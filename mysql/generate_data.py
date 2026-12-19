@@ -1,28 +1,29 @@
 
 import os
+import sys
 import random
 import argparse
+from pathlib import Path
 
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 import mysql.connector
-from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from common.mysql_config import get_mysql_config, load_project_env  # noqa: E402
 
 
 # ==================================================
 # 1. CONFIGURATION
 # ==================================================
 
-load_dotenv()
+load_project_env()
 
-config = {
-    "host": os.getenv("MYSQL_HOST"),
-    "port": int(os.getenv("MYSQL_PORT", 3306)),
-    "user": os.getenv("MYSQL_USER"),
-    "password": os.getenv("MYSQL_PASSWORD"),
-    "database": os.getenv("MYSQL_DATABASE"),
-}
+config = get_mysql_config()
 
 NB_CLIENTS = 1000
 NB_CATEGORIES = 20
@@ -592,6 +593,13 @@ if __name__ == "__main__":
         help="Graine aleatoire"
     )
 
+    parser.add_argument(
+        "--database",
+        type=str,
+        default=None,
+        help="Base MySQL cible (defaut : MYSQL_DATABASE dans .env)"
+    )
+
     args = parser.parse_args()
 
     if args.orders <= 0 or args.batch_size <= 0:
@@ -606,11 +614,13 @@ if __name__ == "__main__":
     try:
         validate_configuration()
 
-        connection = mysql.connector.connect(**config)
+        target_config = get_mysql_config(database=args.database)
+        connection = mysql.connector.connect(**target_config)
 
         if connection.is_connected():
 
             print("Connexion MySQL reussie.")
+            print(f"Base cible : {target_config['database']}")
 
             insert_reference_data(connection)
 
@@ -622,6 +632,7 @@ if __name__ == "__main__":
 
     except Exception as error:
         print(f"\nErreur : {error}")
+        raise
 
     finally:
         if connection and connection.is_connected():

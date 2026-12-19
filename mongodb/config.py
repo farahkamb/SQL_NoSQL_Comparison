@@ -11,13 +11,19 @@ Aucun identifiant ou mot de passe n'est jamais affiche dans les erreurs.
 """
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+
+VALID_MONGO_SCHEMES = {"mongodb", "mongodb+srv"}
+INVALID_DB_CHARS_RE = re.compile(r'[/\\. "$*<>:|?\x00]')
+MAX_DB_NAME_LENGTH = 63
 
 
 @dataclass(frozen=True)
@@ -38,6 +44,44 @@ def _clean_env(name: str) -> str | None:
         return None
     stripped = value.strip()
     return stripped if stripped else None
+
+
+def _validate_mongo_uri(uri: str) -> str:
+    """Valide la structure generale de l'URI sans jamais l'afficher."""
+    if any(ch.isspace() for ch in uri):
+        raise RuntimeError(
+            "URI MongoDB invalide : espaces interdits dans MONGO_URI/MONGODB_URI."
+        )
+
+    parts = urlsplit(uri)
+    if parts.scheme not in VALID_MONGO_SCHEMES:
+        raise RuntimeError(
+            "URI MongoDB invalide : le schema doit etre 'mongodb://' ou 'mongodb+srv://'."
+        )
+
+    if not parts.netloc:
+        raise RuntimeError(
+            "URI MongoDB invalide : hote manquant dans MONGO_URI/MONGODB_URI."
+        )
+
+    return uri
+
+
+def _validate_db_name(value: str, env_var: str) -> str:
+    """Valide un nom de base MongoDB."""
+    if len(value) > MAX_DB_NAME_LENGTH:
+        raise RuntimeError(
+            f"Nom de base MongoDB invalide pour {env_var} : "
+            f"longueur maximale {MAX_DB_NAME_LENGTH} caracteres."
+        )
+
+    if INVALID_DB_CHARS_RE.search(value):
+        raise RuntimeError(
+            f"Nom de base MongoDB invalide pour {env_var} : "
+            "caracteres interdits detectes."
+        )
+
+    return value
 
 
 def get_mongo_uri() -> str:
@@ -67,7 +111,7 @@ def get_mongo_uri() -> str:
             "(ou MONGODB_URI). Renseigner .env a partir de .env.example."
         )
 
-    return uri
+    return _validate_mongo_uri(uri)
 
 
 def get_db_name(env_var: str) -> str:
@@ -82,7 +126,7 @@ def get_db_name(env_var: str) -> str:
             "Renseigner .env a partir de .env.example."
         )
 
-    return value
+    return _validate_db_name(value, env_var)
 
 
 def get_db_references() -> str:
@@ -122,6 +166,9 @@ def get_mongo_config() -> MongoConfig:
             "Configuration MongoDB invalide : MONGO_DB_REFERENCES et "
             "MONGO_DB_EMBEDDED doivent designer deux bases distinctes."
         )
+
+    _validate_db_name(db_references, "MONGO_DB_REFERENCES")
+    _validate_db_name(db_embedded, "MONGO_DB_EMBEDDED")
 
     return MongoConfig(
         uri=uri,

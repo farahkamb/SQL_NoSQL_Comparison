@@ -1,27 +1,25 @@
 
-import os
+import sys
 import time
 from decimal import Decimal, ROUND_HALF_UP
 from datetime import timedelta
+from pathlib import Path
 
 import mysql.connector
-from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from common.mysql_config import get_mysql_config  # noqa: E402
 
 # ============================================================
 # 1. CONFIGURATION
 # ============================================================
 
-load_dotenv()
-
 def get_connection():
     """Connect to the ecommerce MySQL database."""
-    return mysql.connector.connect(
-        host=os.getenv("MYSQL_HOST"),
-        port=int(os.getenv("MYSQL_PORT", 3306)),
-        database=os.getenv("MYSQL_DATABASE"),
-        user=os.getenv("MYSQL_USER"),
-        password=os.getenv("MYSQL_PASSWORD")
-    )
+    return mysql.connector.connect(**get_mysql_config())
 
 # ============================================================
 # 2. EXECUTE AND MEASURE A READ QUERY

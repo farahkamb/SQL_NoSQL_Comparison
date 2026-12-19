@@ -19,16 +19,9 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from mongodb.config import get_mongo_config
+from common.mysql_config import get_mysql_config
 
-load_dotenv(ROOT_DIR / ".env")
-
-MYSQL_CONFIG = {
-    "host": os.getenv("MYSQL_HOST", "localhost"),
-    "port": int(os.getenv("MYSQL_PORT", "3306")),
-    "user": os.getenv("MYSQL_USER", "root"),
-    "password": os.getenv("MYSQL_PASSWORD", ""),
-    "database": os.getenv("MYSQL_DATABASE", "ecommerce")
-}
+MYSQL_CONFIG = get_mysql_config()
 
 
 def __getattr__(name):

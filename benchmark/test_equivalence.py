@@ -9,14 +9,13 @@ from pymongo import MongoClient
 from bson.decimal128 import Decimal128
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT_DIR))
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from migration.mysql_to_mongodb import (
-    MYSQL_CONFIG,
-    MONGO_URI,
-    DB_REFERENCES,
-    DB_EMBEDDED
-)
+from mongodb.config import get_mongo_config
+from common.mysql_config import get_mysql_config
+
+MYSQL_CONFIG = get_mysql_config()
 
 from mongodb import queries_references as ref
 from mongodb import queries_embedded as emb
@@ -175,19 +174,21 @@ def main():
     print("VERIFICATION DE L'EQUIVALENCE SQL / NOSQL")
     print("=" * 65)
 
+    mongo_config = get_mongo_config()
+
     sql_conn = mysql.connector.connect(**MYSQL_CONFIG)
 
     try:
 
         with MongoClient(
-            MONGO_URI,
+            mongo_config.uri,
             serverSelectionTimeoutMS=5000
         ) as mongo:
 
             mongo.admin.command("ping")
 
-            db_ref = mongo[DB_REFERENCES]
-            db_emb = mongo[DB_EMBEDDED]
+            db_ref = mongo[mongo_config.db_references]
+            db_emb = mongo[mongo_config.db_embedded]
 
             cursor = sql_conn.cursor(dictionary=True)
 
