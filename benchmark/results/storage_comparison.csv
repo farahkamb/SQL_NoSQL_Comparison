@@ -1,0 +1,4 @@
+﻿model,database,engine,orders,tables_collections,logical_data_bytes,data_storage_bytes,index_storage_bytes,total_storage_bytes,logical_data_mib,data_storage_mib,index_storage_mib,total_storage_mib,bytes_per_order,ratio_vs_mysql,storage_gain_vs_mysql_percent,measured_at_utc,index_scenario
+mysql,ecommerce,InnoDB,10000,8,,3981312,3801088,7782400,,3.796875,3.625,7.421875,778.24,1.0,0.0,2026-12-19T17:22:50.194473+00:00,mysql_current_indexes
+mongodb_references,ecommerce_references,wiredTiger,10000,8,5554705,1826816,1622016,3448832,5.297379,1.742188,1.546875,3.289062,344.8832,0.443158,55.6842,2026-12-19T17:22:50.194473+00:00,mongodb_performance_indexes_present
+mongodb_embedded,ecommerce_embedded,wiredTiger,10000,5,8543443,2600960,1216512,3817472,8.147662,2.480469,1.160156,3.640625,381.7472,0.490526,50.9474,2026-12-19T17:22:50.194473+00:00,mongodb_performance_indexes_present
