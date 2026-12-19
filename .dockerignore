@@ -1,0 +1,34 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+web/frontend/.env
+web/frontend/.env.*
+!web/frontend/.env.example
+
+# Git & editor history
+.git
+.gitignore
+.history
+.vscode
+.idea
+
+# Virtual environments & caches
+.venv
+venv
+web/backend/.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+
+# Frontend build / deps (not needed in backend image)
+web/frontend/node_modules
+web/frontend/dist
+web/frontend/src
+
+# Misc local / OS files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

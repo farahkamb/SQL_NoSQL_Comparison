@@ -24,7 +24,8 @@ Projet universitaire : comparaison de MySQL (SQL) et MongoDB (NoSQL document).
   - `protocol.py`, `run_protocol.py`, `benchmark_ingestion.py`, `benchmark_storage_v2.py`, `benchmark_explain.py`, `analyze_results.py` : suite harmonisée v2.0.
   - `benchmark_mysql.py`, `benchmark_load.py`, `benchmark_mongodb.py`, `benchmark_storage.py`, `test_equivalence.py`, `test_updates.py` : scripts historiques conservés et maintenus.
   - `results/10000_orders/`, `results/100000_orders/`, `results/1000000_orders/` : résultats strictement séparés par volume (`v2_harmonized/` pour les nouvelles mesures, racine de volume intacte pour l'historique v1).
-- `tests/` : tests unitaires de validation technique (`test_phase2_validation.py`, `test_phase3_protocol.py`).
+- `tests/` : tests unitaires de validation technique (`test_phase2_validation.py`, `test_phase3_protocol.py`, `test_mongodb_v2.py`).
+- `web/` : plateforme interactive FastAPI + React/Vite (voir [web/README.md](web/README.md)).
 - `reports/` : tableaux (`tables/`) et figures (`figures/`) générés à partir des mesures réelles.
 
 ## Prérequis
@@ -53,7 +54,7 @@ Variables attendues dans `.env` :
 ```powershell
 # Validation technique (compilation + tests unitaires sans modification des bases)
 python -m compileall -q common mysql mongodb migration benchmark tests
-python -m unittest tests/test_phase2_validation.py tests/test_phase3_protocol.py -v
+python -m unittest discover -s tests -v
 
 # Campagne v2.0 (voir benchmark/PROTOCOL.md pour tous les détails)
 python benchmark/benchmark_ingestion.py --orders 10000 --mysql-database ecommerce_10k --seed 42
