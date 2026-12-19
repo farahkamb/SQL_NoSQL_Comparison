@@ -230,6 +230,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark du stockage v2.0.")
     parser.add_argument("--models", default="mysql,references,embedded")
     parser.add_argument("--database", default=None)
+    parser.add_argument("--db-references", default=None)
+    parser.add_argument("--db-embedded", default=None)
     parser.add_argument("--output-dir", default=None)
     args = parser.parse_args()
 
@@ -264,11 +266,15 @@ def main() -> int:
         client = None
         try:
             mcfg = get_mongo_config()
+            ref_db_name = args.db_references or mcfg.db_references
+            emb_db_name = args.db_embedded or mcfg.db_embedded
+            if ref_db_name == emb_db_name:
+                raise RuntimeError("--db-references et --db-embedded doivent designer deux bases distinctes.")
             client = MongoClient(mcfg.uri, serverSelectionTimeoutMS=5000)
             client.admin.command("ping")
             engine = client.admin.command("serverStatus")["storageEngine"]["name"]
             for m in mongo_req:
-                db_name = mcfg.db_references if m == "references" else mcfg.db_embedded
+                db_name = ref_db_name if m == "references" else emb_db_name
                 cols = ALL_TABLES if m == "references" else EMBEDDED_COLLECTIONS
                 d, s = measure_mongo_storage(client[db_name], m, cols, engine)
                 details.extend(d)

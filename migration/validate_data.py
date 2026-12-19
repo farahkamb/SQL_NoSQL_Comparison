@@ -1,5 +1,7 @@
 
+import json
 import sys
+import time
 import argparse
 from decimal import Decimal
 from pathlib import Path
@@ -12,6 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from common.mysql_config import get_mysql_config
 from mongodb.config import get_mongo_config
 from migration.mysql_to_mongodb import (
     MYSQL_CONFIG,
@@ -536,22 +539,52 @@ def main():
         "--batch-size", type=int, default=1000
     )
 
+    parser.add_argument(
+        "--mysql-database",
+        default=None,
+        help="Base MySQL source (defaut : MYSQL_DATABASE dans .env)."
+    )
+
+    parser.add_argument(
+        "--db-references",
+        default=None,
+        help="Base MongoDB references (defaut : MONGO_DB_REFERENCES dans .env)."
+    )
+
+    parser.add_argument(
+        "--db-embedded",
+        default=None,
+        help="Base MongoDB imbriquee (defaut : MONGO_DB_EMBEDDED dans .env)."
+    )
+
+    parser.add_argument(
+        "--output-json",
+        default=None,
+        help="Chemin JSON optionnel pour sauvegarder le rapport de validation."
+    )
+
     args = parser.parse_args()
 
     if args.batch_size <= 0:
         parser.error("La taille du lot doit etre positive.")
 
     mongo_config = get_mongo_config()
+    mysql_cfg = get_mysql_config(database=args.mysql_database)
+    ref_db_name = args.db_references or mongo_config.db_references
+    emb_db_name = args.db_embedded or mongo_config.db_embedded
+    if ref_db_name == emb_db_name:
+        parser.error("--db-references et --db-embedded doivent designer deux bases distinctes.")
 
     connection = None
     mongo = None
+    started_at = time.perf_counter_ns()
 
     try:
         connection = mysql.connector.connect(
-            **MYSQL_CONFIG
+            **mysql_cfg
         )
 
-        print("Connexion MySQL reussie.")
+        print(f"Connexion MySQL reussie ({mysql_cfg['database']}).")
 
         mongo = MongoClient(
             mongo_config.uri,
@@ -562,8 +595,8 @@ def main():
 
         print("Connexion MongoDB reussie.")
 
-        references = mongo[mongo_config.db_references]
-        embedded = mongo[mongo_config.db_embedded]
+        references = mongo[ref_db_name]
+        embedded = mongo[emb_db_name]
 
         connection.start_transaction(
             consistent_snapshot=True,
@@ -615,6 +648,35 @@ def main():
                 f"{label:30} : "
                 f"{'OK' if ok else 'ECHEC'}"
             )
+
+        if args.output_json:
+            duration_s = (time.perf_counter_ns() - started_at) / 1e9
+            report_path = Path(args.output_json)
+            report_path.parent.mkdir(parents=True, exist_ok=True)
+            report_path.write_text(
+                json.dumps(
+                    {
+                        "mysql_database": mysql_cfg["database"],
+                        "db_references": ref_db_name,
+                        "db_embedded": emb_db_name,
+                        "batch_size": args.batch_size,
+                        "source_counts": expected,
+                        "checks": {label: ok for label, ok in results},
+                        "error_counts": {
+                            "reference_errors": reference_errors,
+                            "embedded_errors": embedded_errors,
+                            "relation_errors": relation_errors,
+                            "amount_errors": amount_errors,
+                        },
+                        "duration_seconds": round(duration_s, 6),
+                        "all_passed": all(ok for _, ok in results),
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            print(f"Rapport de validation enregistre : {report_path}")
 
         if all(ok for _, ok in results):
             print("\nVALIDATION TERMINEE AVEC SUCCES")

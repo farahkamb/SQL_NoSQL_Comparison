@@ -189,9 +189,25 @@ def main():
         default="create"
     )
 
+    parser.add_argument(
+        "--db-references",
+        default=None,
+        help="Base MongoDB references cible (defaut : MONGO_DB_REFERENCES)."
+    )
+
+    parser.add_argument(
+        "--db-embedded",
+        default=None,
+        help="Base MongoDB imbriquee cible (defaut : MONGO_DB_EMBEDDED)."
+    )
+
     args = parser.parse_args()
 
     mongo_config = get_mongo_config()
+    ref_db_name = args.db_references or mongo_config.db_references
+    emb_db_name = args.db_embedded or mongo_config.db_embedded
+    if ref_db_name == emb_db_name:
+        parser.error("--db-references et --db-embedded doivent designer deux bases distinctes.")
 
     with MongoClient(
         mongo_config.uri,
@@ -205,8 +221,8 @@ def main():
         print("=" * 60)
         print("Connexion MongoDB reussie")
 
-        ref = client[mongo_config.db_references]
-        emb = client[mongo_config.db_embedded]
+        ref = client[ref_db_name]
+        emb = client[emb_db_name]
 
         models = [
             (ref, INDEXES_REFERENCES),

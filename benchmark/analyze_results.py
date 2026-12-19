@@ -1,14 +1,14 @@
 """Analyse et generation des tableaux et graphiques comparatifs (donnees reelles uniquement).
 
 Distingue strictement :
-- Les resultats harmonises du protocole v2.0 (<volume>_orders/v2_harmonized/).
+- Les campagnes harmonisees 3 modeles v2.0 (<volume>_orders/v2_harmonized/three_models/).
+- Les campagnes MySQL-only v2.0 (<volume>_orders/v2_harmonized/).
 - Les resultats historiques v1 (10000_orders/ et 1000000_orders/).
 Ne melange jamais deux protocoles et ne fabrique jamais de point manquant.
 """
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import matplotlib
@@ -24,6 +24,17 @@ TABLES_DIR = ROOT_DIR / "reports" / "tables"
 FIGURES_DIR = ROOT_DIR / "reports" / "figures"
 
 QUERY_ORDER = [f"Q{i}" for i in range(1, 11)]
+MODEL_ORDER = ["mysql", "references", "embedded"]
+MODEL_LABELS = {
+    "mysql": "MySQL (InnoDB)",
+    "references": "MongoDB references",
+    "embedded": "MongoDB embedded",
+}
+MODEL_COLORS = {
+    "mysql": "#2b6cb0",
+    "references": "#2f855a",
+    "embedded": "#805ad5",
+}
 
 
 def _ensure_dirs() -> None:
@@ -31,43 +42,53 @@ def _ensure_dirs() -> None:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def analyze_v2_queries() -> pd.DataFrame | None:
-    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/queries_summary.csv"))
-    if not files:
-        print("[INFO] Aucun fichier v2_harmonized/queries_summary.csv trouve.")
-        return None
-    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
-    df = df.sort_values(["volume_orders", "model", "query_id"], key=lambda s: s.map(
-        {q: i for i, q in enumerate(QUERY_ORDER)}
-    ) if s.name == "query_id" else s)
-    df.to_csv(TABLES_DIR / "v2_queries_summary_all_volumes.csv", index=False, encoding="utf-8-sig")
+def _format_vol(v: int) -> str:
+    if v >= 1_000_000:
+        return f"{v // 1_000_000}M"
+    if v >= 1_000:
+        return f"{v // 1_000}k"
+    return str(v)
 
-    # Graphique MySQL v2 par volume (echelle log)
-    mysql_df = df[df["model"] == "mysql"].copy()
-    volumes = sorted(mysql_df["volume_orders"].unique())
-    if volumes:
-        fig, ax = plt.subplots(figsize=(12, 6))
+
+def analyze_three_models_queries() -> pd.DataFrame | None:
+    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/three_models/queries_summary.csv"))
+    if not files:
+        print("[INFO] Aucun fichier three_models/queries_summary.csv trouve.")
+        return None
+
+    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    q_rank = {q: i for i, q in enumerate(QUERY_ORDER)}
+    m_rank = {m: i for i, m in enumerate(MODEL_ORDER)}
+    df["_qr"] = df["query_id"].map(q_rank)
+    df["_mr"] = df["model"].map(m_rank)
+    df = df.sort_values(["volume_orders", "_qr", "_mr"]).drop(columns=["_qr", "_mr"])
+    df.to_csv(TABLES_DIR / "v2_three_models_queries_all_volumes.csv", index=False, encoding="utf-8-sig")
+    print(f"[OK] Tableau v2_three_models_queries_all_volumes.csv ({len(df)} lignes)")
+
+    volumes = sorted(df["volume_orders"].unique())
+    for vol in volumes:
+        sub = df[df["volume_orders"] == vol]
+        fig, ax = plt.subplots(figsize=(13, 6))
         x = np.arange(len(QUERY_ORDER))
-        width = 0.8 / len(volumes)
-        palette = ["#2b6cb0", "#dd6b20", "#c53030", "#2f855a"]
-        for i, vol in enumerate(volumes):
-            sub = mysql_df[mysql_df["volume_orders"] == vol].set_index("query_id")
-            means = [float(sub.loc[q, "mean_ms"]) if q in sub.index else np.nan for q in QUERY_ORDER]
-            label = f"{vol:,} commandes".replace(",", " ")
+        w = 0.26
+        for idx, model in enumerate(MODEL_ORDER):
+            msub = sub[sub["model"] == model].set_index("query_id")
+            means = [float(msub.loc[q, "mean_ms"]) if q in msub.index and pd.notna(msub.loc[q, "mean_ms"]) else np.nan for q in QUERY_ORDER]
             bars = ax.bar(
-                x + (i - (len(volumes) - 1) / 2) * width,
+                x + (idx - 1) * w,
                 means,
-                width,
-                label=label,
-                color=palette[i % len(palette)],
+                w,
+                label=MODEL_LABELS[model],
+                color=MODEL_COLORS[model],
                 alpha=0.92,
             )
             for bar, val in zip(bars, means):
                 if not np.isnan(val) and val > 0:
+                    label_txt = f"{val:.0f}" if val >= 100 else (f"{val:.1f}" if val >= 1 else f"{val:.2f}")
                     ax.text(
                         bar.get_x() + bar.get_width() / 2,
-                        val * 1.08,
-                        f"{val:.1f}" if val >= 1 else f"{val:.2f}",
+                        val * 1.07,
+                        label_txt,
                         ha="center",
                         va="bottom",
                         fontsize=6.5,
@@ -76,221 +97,236 @@ def analyze_v2_queries() -> pd.DataFrame | None:
         ax.set_yscale("log")
         ax.set_xticks(x)
         ax.set_xticklabels(QUERY_ORDER, fontsize=10, fontweight="bold")
-        ax.set_ylabel("Temps moyen d'execution (ms, echelle logarithmique)")
+        ax.set_ylabel("Temps moyen (ms, echelle logarithmique)")
         ax.set_title(
-            "MySQL (InnoDB) — Latence moyenne Q1–Q10 selon le volume (Protocole harmonise v2.0)",
+            f"Comparaison v2.0 harmonisee — {int(vol):,} commandes : MySQL vs MongoDB references vs embedded".replace(",", " "),
             fontsize=12,
             fontweight="bold",
             pad=14,
         )
         ax.grid(axis="y", which="both", linestyle="--", alpha=0.35)
-        ax.legend(title="Volume")
+        ax.legend(framealpha=0.95)
         plt.tight_layout()
-        fig.savefig(FIGURES_DIR / "v2_mysql_query_latency_by_volume.png", dpi=150)
+        fname = f"v2_three_models_{_format_vol(int(vol))}_queries.png"
+        fig.savefig(FIGURES_DIR / fname, dpi=150)
         plt.close(fig)
-        print("[OK] Graphique v2_mysql_query_latency_by_volume.png")
-    return df
+        print(f"[OK] Graphique {fname}")
 
-
-def analyze_v2_storage() -> pd.DataFrame | None:
-    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/storage_summary.csv"))
-    if not files:
-        print("[INFO] Aucun fichier v2_harmonized/storage_summary.csv trouve.")
-        return None
-    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
-    df = df.sort_values(["volume_orders", "model"])
-    df.to_csv(TABLES_DIR / "v2_storage_summary_all_volumes.csv", index=False, encoding="utf-8-sig")
-
-    mysql_df = df[df["model"] == "mysql"].sort_values("volume_orders")
-    if not mysql_df.empty:
-        labels = [f"{int(v):,}\ncmd".replace(",", " ") for v in mysql_df["volume_orders"]]
-        data_mib = mysql_df["data_mib"].astype(float).values
-        idx_mib = mysql_df["index_mib"].astype(float).values
-        bpo = mysql_df["bytes_per_order"].astype(float).values
-
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
-        x = np.arange(len(labels))
-        ax1.bar(x, data_mib, label="Donnees (InnoDB)", color="#2b6cb0")
-        ax1.bar(x, idx_mib, bottom=data_mib, label="Index (InnoDB)", color="#ed8936")
-        for xi, d, idx in zip(x, data_mib, idx_mib):
-            ax1.text(xi, d + idx + max(data_mib + idx) * 0.02, f"{d + idx:.1f} MiB", ha="center", fontsize=8.5, fontweight="bold")
-        ax1.set_xticks(x)
-        ax1.set_xticklabels(labels)
-        ax1.set_ylabel("Espace alloue non compresse (MiB)")
-        ax1.set_title("Stockage total MySQL (Donnees + Index)")
-        ax1.grid(axis="y", linestyle="--", alpha=0.35)
-        ax1.legend()
-
-        ax2.bar(x, bpo, color="#319795", width=0.55)
-        for xi, val in zip(x, bpo):
-            ax2.text(xi, val + max(bpo) * 0.02, f"{val:.1f} B", ha="center", fontsize=8.5, fontweight="bold")
-        ax2.set_xticks(x)
-        ax2.set_xticklabels(labels)
-        ax2.set_ylabel("Octets par commande")
-        ax2.set_title("Cout moyen de stockage par commande")
-        ax2.grid(axis="y", linestyle="--", alpha=0.35)
-
+    # Graphique de montee en charge (scaling) si >= 2 volumes disponibles
+    if len(volumes) >= 2:
+        focus_queries = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q10"]
+        fig, axes = plt.subplots(2, 4, figsize=(15, 7.5))
+        vol_labels = [_format_vol(int(v)) for v in volumes]
+        x = np.arange(len(volumes))
+        for ax, q in zip(axes.flat, focus_queries):
+            for model in MODEL_ORDER:
+                vals = []
+                for vol in volumes:
+                    row = df[(df["volume_orders"] == vol) & (df["model"] == model) & (df["query_id"] == q)]
+                    vals.append(float(row["mean_ms"].iloc[0]) if not row.empty and pd.notna(row["mean_ms"].iloc[0]) else np.nan)
+                ax.plot(x, vals, marker="o", linewidth=2, label=MODEL_LABELS[model], color=MODEL_COLORS[model])
+            ax.set_title(q, fontsize=11, fontweight="bold")
+            ax.set_xticks(x)
+            ax.set_xticklabels(vol_labels)
+            ax.set_ylabel("ms (log)")
+            ax.set_yscale("log")
+            ax.grid(True, which="both", linestyle="--", alpha=0.35)
+        handles, labels = axes[0, 0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.99), fontsize=10)
         fig.suptitle(
-            "MySQL (InnoDB, non compresse) — Evolution du stockage (Protocole v2.0)",
-            fontsize=12,
+            f"Montee en charge v2.0 ({' / '.join(vol_labels)} commandes) — Temps moyen par requete",
+            fontsize=13,
             fontweight="bold",
+            y=1.03,
         )
-        plt.tight_layout()
-        fig.savefig(FIGURES_DIR / "v2_mysql_storage_by_volume.png", dpi=150)
+        plt.tight_layout(rect=[0, 0, 1, 0.95])
+        fig.savefig(FIGURES_DIR / "v2_three_models_scaling.png", dpi=150, bbox_inches="tight")
         plt.close(fig)
-        print("[OK] Graphique v2_mysql_storage_by_volume.png")
+        print("[OK] Graphique v2_three_models_scaling.png")
+
     return df
 
 
-def analyze_v2_ingestion() -> pd.DataFrame | None:
-    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/ingestion_mysql.csv"))
+def analyze_three_models_storage() -> pd.DataFrame | None:
+    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/three_models/storage_summary.csv"))
     if not files:
-        print("[INFO] Aucun fichier v2_harmonized/ingestion_mysql.csv trouve.")
+        print("[INFO] Aucun fichier three_models/storage_summary.csv trouve.")
         return None
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
-    df = df.sort_values(["volume_orders", "stage"])
-    df.to_csv(TABLES_DIR / "v2_ingestion_summary.csv", index=False, encoding="utf-8-sig")
+    m_rank = {m: i for i, m in enumerate(MODEL_ORDER)}
+    df["_mr"] = df["model"].map(m_rank)
+    df = df.sort_values(["volume_orders", "_mr"]).drop(columns=["_mr"])
+    df.to_csv(TABLES_DIR / "v2_three_models_storage_all_volumes.csv", index=False, encoding="utf-8-sig")
+    print(f"[OK] Tableau v2_three_models_storage_all_volumes.csv ({len(df)} lignes)")
 
     volumes = sorted(df["volume_orders"].unique())
-    stage_order = [
-        ("schema_preparation", "Schema"),
-        ("data_generation_and_load", "Gen. + Chargement"),
-        ("index_creation", "Indexation"),
-        ("analyze_tables", "ANALYZE TABLE"),
-        ("validation_integrity", "Validation"),
-    ]
-    fig, ax = plt.subplots(figsize=(10, 5))
-    x = np.arange(len(stage_order))
-    width = 0.8 / len(volumes)
-    palette = ["#2b6cb0", "#dd6b20", "#c53030"]
-    for i, vol in enumerate(volumes):
-        sub = df[df["volume_orders"] == vol].set_index("stage")
-        vals = [float(sub.loc[s, "duration_seconds"]) if s in sub.index else 0.0 for s, _ in stage_order]
-        bars = ax.bar(
-            x + (i - (len(volumes) - 1) / 2) * width,
-            vals,
-            width,
-            label=f"{int(vol):,} commandes".replace(",", " "),
-            color=palette[i % len(palette)],
-        )
-        for bar, val in zip(bars, vals):
-            ax.text(
-                bar.get_x() + bar.get_width() / 2,
-                val * 1.03 + 0.01,
-                f"{val:.2f}s",
-                ha="center",
-                va="bottom",
-                fontsize=8,
-            )
-    ax.set_xticks(x)
-    ax.set_xticklabels([label for _, label in stage_order], fontsize=10)
-    ax.set_ylabel("Duree (secondes)")
-    ax.set_title("MySQL — Duree des etapes d'ingestion separees (Protocole v2.0)", fontsize=12, fontweight="bold")
-    ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend(title="Volume")
+    fig, axes = plt.subplots(1, len(volumes), figsize=(5.2 * len(volumes), 5.2), squeeze=False)
+    for ax, vol in zip(axes[0], volumes):
+        sub = df[df["volume_orders"] == vol].set_index("model")
+        labels = [MODEL_LABELS[m].replace(" ", "\n") for m in MODEL_ORDER if m in sub.index]
+        present = [m for m in MODEL_ORDER if m in sub.index]
+        data_mib = np.array([float(sub.loc[m, "data_mib"]) for m in present])
+        idx_mib = np.array([float(sub.loc[m, "index_mib"]) for m in present])
+        log_mib = np.array([float(sub.loc[m, "logical_mib"]) if pd.notna(sub.loc[m, "logical_mib"]) else np.nan for m in present])
+        x = np.arange(len(present))
+        ax.bar(x, data_mib, label="Donnees disque", color="#2b6cb0")
+        ax.bar(x, idx_mib, bottom=data_mib, label="Index disque", color="#ed8936")
+        for xi, d, idx_v, lv in zip(x, data_mib, idx_mib, log_mib):
+            tot = d + idx_v
+            txt = f"{tot:.1f} MiB"
+            if not np.isnan(lv):
+                txt += f"\n(BSON: {lv:.1f})"
+            ax.text(xi, tot + max(data_mib + idx_mib) * 0.03, txt, ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=8.5)
+        ax.set_ylabel("Taille (MiB)")
+        ax.set_title(f"{int(vol):,} commandes".replace(",", " "), fontsize=11, fontweight="bold")
+        ax.set_ylim(0, max(data_mib + idx_mib) * 1.25)
+        ax.grid(axis="y", linestyle="--", alpha=0.35)
+    axes[0][0].legend(loc="upper right", fontsize=8)
+    fig.suptitle(
+        "Stockage v2.0 : InnoDB (non compresse) vs WiredTiger (compresse + taille logique BSON)",
+        fontsize=12,
+        fontweight="bold",
+    )
     plt.tight_layout()
-    fig.savefig(FIGURES_DIR / "v2_mysql_ingestion_breakdown.png", dpi=150)
+    fig.savefig(FIGURES_DIR / "v2_three_models_storage.png", dpi=150)
     plt.close(fig)
-    print("[OK] Graphique v2_mysql_ingestion_breakdown.png")
+    print("[OK] Graphique v2_three_models_storage.png")
     return df
 
 
-def analyze_v2_explain() -> None:
-    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/explain_summary.csv"))
-    if not files:
-        print("[INFO] Aucun fichier v2_harmonized/explain_summary.csv trouve.")
+def analyze_three_models_ingestion() -> None:
+    mysql_files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/ingestion_mysql.csv"))
+    mongo_files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/three_models/ingestion_mongodb.csv"))
+    dfs = []
+    if mysql_files:
+        dfs.append(pd.concat([pd.read_csv(f) for f in mysql_files], ignore_index=True))
+    if mongo_files:
+        dfs.append(pd.concat([pd.read_csv(f) for f in mongo_files], ignore_index=True))
+    if not dfs:
         return
-    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
-    df.to_csv(TABLES_DIR / "v2_explain_summary_all_volumes.csv", index=False, encoding="utf-8-sig")
-    print("[OK] Tableau v2_explain_summary_all_volumes.csv")
+    df = pd.concat(dfs, ignore_index=True)
+    df = df.sort_values(["volume_orders", "sgbd", "model", "stage"])
+    df.to_csv(TABLES_DIR / "v2_three_models_ingestion_all_volumes.csv", index=False, encoding="utf-8-sig")
+    print(f"[OK] Tableau v2_three_models_ingestion_all_volumes.csv ({len(df)} lignes)")
 
-
-def analyze_historical_v1() -> None:
-    # 10k historique : MySQL vs MongoDB references vs MongoDB embedded (protocole v1)
-    mysql_10k_path = RESULTS_DIR / "10000_orders" / "benchmark_mysql_summary.csv"
-    mongo_10k_path = RESULTS_DIR / "10000_orders" / "mongodb_summary.csv"
-    if mysql_10k_path.exists() and mongo_10k_path.exists():
-        my_df = pd.read_csv(mysql_10k_path)
-        mo_df = pd.read_csv(mongo_10k_path)
-        mo_idx = mo_df[mo_df["scenario"] == "avec_index"].copy()
-
-        rows = []
-        for q in QUERY_ORDER:
-            m_row = my_df[my_df["query"] == q]
-            r_row = mo_idx[(mo_idx["model"] == "references") & (mo_idx["query"] == q)]
-            e_row = mo_idx[(mo_idx["model"] == "embedded") & (mo_idx["query"] == q)]
-            rows.append({
-                "protocol": "v1_historical_non_harmonized",
-                "volume_orders": 10000,
-                "query_id": q,
-                "mysql_mean_ms": round(float(m_row["mean_seconds"].iloc[0]) * 1000, 3) if not m_row.empty else np.nan,
-                "mongo_ref_with_idx_mean_ms": round(float(r_row["mean_ms"].iloc[0]), 3) if not r_row.empty else np.nan,
-                "mongo_emb_with_idx_mean_ms": round(float(e_row["mean_ms"].iloc[0]), 3) if not e_row.empty else np.nan,
-            })
-        comp_df = pd.DataFrame(rows)
-        comp_df.to_csv(TABLES_DIR / "historical_v1_10k_three_models.csv", index=False, encoding="utf-8-sig")
-
-        fig, ax = plt.subplots(figsize=(12, 6))
-        x = np.arange(len(QUERY_ORDER))
+    # Graphique des temps de chargement / migration par modele et volume
+    mig_df = df[df["stage"].isin(["data_generation_and_load", "migration_from_mysql"])].copy()
+    if not mig_df.empty:
+        volumes = sorted(mig_df["volume_orders"].unique())
+        fig, ax = plt.subplots(figsize=(10, 5))
+        x = np.arange(len(volumes))
         w = 0.26
-        ax.bar(x - w, comp_df["mysql_mean_ms"], w, label="MySQL (v1, apres index)", color="#2b6cb0")
-        ax.bar(x, comp_df["mongo_ref_with_idx_mean_ms"], w, label="MongoDB references (v1, avec index)", color="#2f855a")
-        ax.bar(x + w, comp_df["mongo_emb_with_idx_mean_ms"], w, label="MongoDB embedded (v1, avec index)", color="#805ad5")
-        ax.set_yscale("log")
+        for i, model in enumerate(MODEL_ORDER):
+            vals = []
+            for vol in volumes:
+                row = mig_df[(mig_df["volume_orders"] == vol) & (mig_df["model"] == model)]
+                vals.append(float(row["duration_seconds"].iloc[0]) if not row.empty else np.nan)
+            bars = ax.bar(x + (i - 1) * w, vals, w, label=MODEL_LABELS[model], color=MODEL_COLORS[model])
+            for bar, v in zip(bars, vals):
+                if not np.isnan(v):
+                    ax.text(bar.get_x() + bar.get_width() / 2, v * 1.03, f"{v:.1f}s", ha="center", va="bottom", fontsize=8)
         ax.set_xticks(x)
-        ax.set_xticklabels(QUERY_ORDER, fontsize=10, fontweight="bold")
-        ax.set_ylabel("Temps moyen (ms, echelle logarithmique)")
-        ax.set_title(
-            "Comparaison HISTORIQUE v1 (10 000 cmd) — 3 modeles\n"
-            "(Protocole v1 non harmonise : parametres Q1/Q3/Q7 et perimetre Q9/Q10 differents)",
-            fontsize=11,
-            fontweight="bold",
-        )
-        ax.grid(axis="y", which="both", linestyle="--", alpha=0.35)
+        ax.set_xticklabels([f"{int(v):,} cmd".replace(",", " ") for v in volumes])
+        ax.set_ylabel("Duree (secondes)")
+        ax.set_title("Duree de chargement MySQL (gen+insert) vs migration MongoDB (v2.0)", fontsize=11, fontweight="bold")
+        ax.grid(axis="y", linestyle="--", alpha=0.35)
         ax.legend()
         plt.tight_layout()
-        fig.savefig(FIGURES_DIR / "historical_v1_10k_three_models_comparison.png", dpi=150)
+        fig.savefig(FIGURES_DIR / "v2_three_models_ingestion.png", dpi=150)
         plt.close(fig)
-        print("[OK] Graphique historical_v1_10k_three_models_comparison.png")
+        print("[OK] Graphique v2_three_models_ingestion.png")
 
-    # 1M historique : test de charge MySQL (1/5/10 utilisateurs)
-    load_path = RESULTS_DIR / "1000000_orders" / "benchmark_load_summary.csv"
-    if load_path.exists():
-        ld = pd.read_csv(load_path)
-        all_rows = ld[ld["query"] == "ALL"].sort_values("concurrency")
-        if not all_rows.empty:
-            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.8))
-            conc = [str(int(c)) for c in all_rows["concurrency"]]
-            ax1.bar(conc, all_rows["throughput_requests_per_second"], color="#2b6cb0", width=0.5)
-            ax1.set_xlabel("Utilisateurs simultanes")
-            ax1.set_ylabel("Debit (requetes/s)")
-            ax1.set_title("Debit global (Q1–Q8)")
-            ax1.grid(axis="y", linestyle="--", alpha=0.35)
 
-            ax2.bar(conc, all_rows["p95_seconds"], color="#c53030", width=0.5)
-            ax2.set_xlabel("Utilisateurs simultanes")
-            ax2.set_ylabel("Latence P95 (secondes)")
-            ax2.set_title("Latence P95 (Q1–Q8)")
-            ax2.grid(axis="y", linestyle="--", alpha=0.35)
+def analyze_three_models_scaling(df: pd.DataFrame) -> None:
+    """Genere un tableau d'evolution des latences (ratios 10k->100k, 100k->1M, 10k->1M)."""
+    volumes = sorted(int(v) for v in df["volume_orders"].unique())
+    if len(volumes) < 2:
+        return
 
-            fig.suptitle(
-                "HISTORIQUE v1 — Test de charge MySQL a 1 000 000 commandes (lecture Q1–Q8)",
-                fontsize=11,
-                fontweight="bold",
-            )
-            plt.tight_layout()
-            fig.savefig(FIGURES_DIR / "historical_v1_1m_mysql_load_concurrency.png", dpi=150)
-            plt.close(fig)
-            print("[OK] Graphique historical_v1_1m_mysql_load_concurrency.png")
+    rows = []
+    for q in QUERY_ORDER:
+        for model in MODEL_ORDER:
+            rec: dict[str, object] = {"query_id": q, "model": model}
+            vals: dict[int, float | None] = {}
+            for vol in volumes:
+                sub = df[(df["volume_orders"] == vol) & (df["model"] == model) & (df["query_id"] == q)]
+                if not sub.empty and pd.notna(sub["mean_ms"].iloc[0]):
+                    v = float(sub["mean_ms"].iloc[0])
+                    vals[vol] = v
+                    rec[f"mean_ms_{_format_vol(vol)}"] = round(v, 3)
+                    rec[f"median_ms_{_format_vol(vol)}"] = round(float(sub["median_ms"].iloc[0]), 3)
+                    rec[f"p95_ms_{_format_vol(vol)}"] = round(float(sub["p95_ms"].iloc[0]), 3)
+                else:
+                    vals[vol] = None
+                    rec[f"mean_ms_{_format_vol(vol)}"] = ""
+                    rec[f"median_ms_{_format_vol(vol)}"] = ""
+                    rec[f"p95_ms_{_format_vol(vol)}"] = ""
+
+            if 10000 in vals and 100000 in vals and vals[10000] and vals[100000]:
+                rec["ratio_100k_vs_10k"] = round(vals[100000] / vals[10000], 2)
+            else:
+                rec["ratio_100k_vs_10k"] = ""
+            if 100000 in vals and 1000000 in vals and vals[100000] and vals[1000000]:
+                rec["ratio_1M_vs_100k"] = round(vals[1000000] / vals[100000], 2)
+            else:
+                rec["ratio_1M_vs_100k"] = ""
+            if 10000 in vals and 1000000 in vals and vals[10000] and vals[1000000]:
+                rec["ratio_1M_vs_10k"] = round(vals[1000000] / vals[10000], 2)
+            else:
+                rec["ratio_1M_vs_10k"] = ""
+            rows.append(rec)
+
+    scale_df = pd.DataFrame(rows)
+    scale_df.to_csv(TABLES_DIR / "v2_three_models_scaling_ratios.csv", index=False, encoding="utf-8-sig")
+    print(f"[OK] Tableau v2_three_models_scaling_ratios.csv ({len(scale_df)} lignes)")
+
+
+def analyze_three_models_explain() -> None:
+    files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/three_models/explain_summary.csv"))
+    if not files:
+        return
+    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    df.to_csv(TABLES_DIR / "v2_three_models_explain_all_volumes.csv", index=False, encoding="utf-8-sig")
+    print(f"[OK] Tableau v2_three_models_explain_all_volumes.csv ({len(df)} lignes)")
+
+
+def analyze_mysql_only_v2() -> None:
+    """Conserve egalement la synthese MySQL-only v2.0 (10k, 100k, 1M)."""
+    q_files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/queries_summary.csv"))
+    if q_files:
+        df = pd.concat([pd.read_csv(f) for f in q_files], ignore_index=True)
+        q_rank = {q: i for i, q in enumerate(QUERY_ORDER)}
+        df["_qr"] = df["query_id"].map(q_rank)
+        df = df.sort_values(["volume_orders", "model", "_qr"]).drop(columns=["_qr"])
+        df.to_csv(TABLES_DIR / "v2_queries_summary_all_volumes.csv", index=False, encoding="utf-8-sig")
+
+    s_files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/storage_summary.csv"))
+    if s_files:
+        df = pd.concat([pd.read_csv(f) for f in s_files], ignore_index=True).sort_values(["volume_orders", "model"])
+        df.to_csv(TABLES_DIR / "v2_storage_summary_all_volumes.csv", index=False, encoding="utf-8-sig")
+
+    i_files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/ingestion_mysql.csv"))
+    if i_files:
+        df = pd.concat([pd.read_csv(f) for f in i_files], ignore_index=True).sort_values(["volume_orders", "stage"])
+        df.to_csv(TABLES_DIR / "v2_ingestion_summary.csv", index=False, encoding="utf-8-sig")
+
+    e_files = sorted(RESULTS_DIR.glob("*_orders/v2_harmonized/explain_summary.csv"))
+    if e_files:
+        df = pd.concat([pd.read_csv(f) for f in e_files], ignore_index=True)
+        df.to_csv(TABLES_DIR / "v2_explain_summary_all_volumes.csv", index=False, encoding="utf-8-sig")
 
 
 def main() -> int:
     _ensure_dirs()
-    analyze_v2_queries()
-    analyze_v2_storage()
-    analyze_v2_ingestion()
-    analyze_v2_explain()
-    analyze_historical_v1()
+    q_df = analyze_three_models_queries()
+    if q_df is not None:
+        analyze_three_models_scaling(q_df)
+    analyze_three_models_storage()
+    analyze_three_models_ingestion()
+    analyze_three_models_explain()
+    analyze_mysql_only_v2()
     print(f"\nAnalyse terminee. Tableaux : {TABLES_DIR} | Figures : {FIGURES_DIR}")
     return 0
 

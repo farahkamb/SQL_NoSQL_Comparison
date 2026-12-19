@@ -1,6 +1,8 @@
 
 import os
 import sys
+import json
+import time
 import argparse
 from pathlib import Path
 from datetime import date, datetime
@@ -438,6 +440,30 @@ def build_parser():
         )
     )
 
+    parser.add_argument(
+        "--mysql-database",
+        default=None,
+        help="Base MySQL source (defaut : MYSQL_DATABASE dans .env)."
+    )
+
+    parser.add_argument(
+        "--db-references",
+        default=None,
+        help="Base MongoDB references cible (defaut : MONGO_DB_REFERENCES dans .env)."
+    )
+
+    parser.add_argument(
+        "--db-embedded",
+        default=None,
+        help="Base MongoDB imbriquee cible (defaut : MONGO_DB_EMBEDDED dans .env)."
+    )
+
+    parser.add_argument(
+        "--metrics-json",
+        default=None,
+        help="Chemin JSON optionnel pour enregistrer les durees par etape et comptages."
+    )
+
     return parser
 
 
@@ -452,14 +478,19 @@ def main():
         parser.error("--yes doit etre utilise avec --replace.")
 
     mongo_config = get_mongo_config()
+    mysql_cfg = get_mysql_config(database=args.mysql_database)
+    ref_db_name = args.db_references or mongo_config.db_references
+    emb_db_name = args.db_embedded or mongo_config.db_embedded
+    if ref_db_name == emb_db_name:
+        parser.error("--db-references et --db-embedded doivent designer deux bases distinctes.")
 
     connection = None
     mongo = None
 
     try:
-        connection = mysql.connector.connect(**MYSQL_CONFIG)
+        connection = mysql.connector.connect(**mysql_cfg)
 
-        print("Connexion MySQL reussie.")
+        print(f"Connexion MySQL reussie ({mysql_cfg['database']}).")
 
         mongo = MongoClient(
             mongo_config.uri, serverSelectionTimeoutMS=5000
@@ -469,8 +500,8 @@ def main():
 
         print("Connexion MongoDB reussie.")
 
-        references = mongo[mongo_config.db_references]
-        embedded = mongo[mongo_config.db_embedded]
+        references = mongo[ref_db_name]
+        embedded = mongo[emb_db_name]
 
         if not set(TABLES).issubset(
             references.list_collection_names()
@@ -548,18 +579,49 @@ def main():
 
             print("Anciennes donnees supprimees.")
 
+        t_ref_start = time.perf_counter_ns()
         migrate_references(
             connection, references, args.batch_size
         )
+        ref_duration_s = (time.perf_counter_ns() - t_ref_start) / 1e9
 
+        t_emb_start = time.perf_counter_ns()
         migrate_embedded(
             connection, embedded, args.batch_size
         )
+        emb_duration_s = (time.perf_counter_ns() - t_emb_start) / 1e9
 
+        t_verify_start = time.perf_counter_ns()
         if not verify_counts(expected, references, embedded):
             raise RuntimeError("Les comptages ne correspondent pas.")
+        verify_duration_s = (time.perf_counter_ns() - t_verify_start) / 1e9
 
         connection.commit()
+
+        if args.metrics_json:
+            metrics_path = Path(args.metrics_json)
+            metrics_path.parent.mkdir(parents=True, exist_ok=True)
+            metrics_path.write_text(
+                json.dumps(
+                    {
+                        "mysql_database": mysql_cfg["database"],
+                        "db_references": ref_db_name,
+                        "db_embedded": emb_db_name,
+                        "batch_size": args.batch_size,
+                        "source_counts": expected,
+                        "durations_seconds": {
+                            "references_migration": round(ref_duration_s, 6),
+                            "embedded_migration": round(emb_duration_s, 6),
+                            "preliminary_count_verification": round(verify_duration_s, 6),
+                        },
+                        "status": "SUCCESS",
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            print(f"Metriques enregistrees : {metrics_path}")
 
         print("\nMIGRATION TERMINEE AVEC SUCCES")
         print("Comptages preliminaires conformes.")

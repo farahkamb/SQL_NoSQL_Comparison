@@ -1,4 +1,5 @@
 
+import argparse
 import sys
 from pathlib import Path
 from pymongo import MongoClient
@@ -331,10 +332,10 @@ SCHEMAS = {
 # 4. Création des collections
 # ==========================================
 
-def create_schema():
+def create_schema(db_name_override=None):
 
     mongo_uri = get_mongo_uri()
-    db_name = get_db_references()
+    db_name = db_name_override or get_db_references()
 
     client = MongoClient(
         mongo_uri,
@@ -432,4 +433,7 @@ def create_schema():
 # ==========================================
 
 if __name__ == "__main__":
-    create_schema()
+    parser = argparse.ArgumentParser(description="Creation du schema MongoDB references.")
+    parser.add_argument("--database", default=None, help="Nom de base cible (defaut : MONGO_DB_REFERENCES).")
+    args = parser.parse_args()
+    create_schema(db_name_override=args.database)

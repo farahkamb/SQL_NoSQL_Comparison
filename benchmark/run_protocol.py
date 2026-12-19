@@ -339,6 +339,16 @@ def parse_args() -> argparse.Namespace:
         help="Nom de la base MySQL cible (defaut: MYSQL_DATABASE dans .env).",
     )
     parser.add_argument(
+        "--db-references",
+        default=None,
+        help="Nom de la base MongoDB references (defaut: MONGO_DB_REFERENCES dans .env).",
+    )
+    parser.add_argument(
+        "--db-embedded",
+        default=None,
+        help="Nom de la base MongoDB imbriquee (defaut: MONGO_DB_EMBEDDED dans .env).",
+    )
+    parser.add_argument(
         "--queries",
         default=",".join(f"Q{i}" for i in range(1, 11)),
         help="Liste des requetes a executer (defaut: Q1..Q10).",
@@ -429,6 +439,8 @@ def main() -> int:
     mysql_conn = None
     mongo_client = None
     mongo_cfg = None
+    mongo_ref_db_name = None
+    mongo_emb_db_name = None
 
     raw_rows: list[dict[str, Any]] = []
     summary_rows: list[dict[str, Any]] = []
@@ -468,6 +480,10 @@ def main() -> int:
         if mongo_requested:
             try:
                 mongo_cfg = get_mongo_config()
+                mongo_ref_db_name = args.db_references or mongo_cfg.db_references
+                mongo_emb_db_name = args.db_embedded or mongo_cfg.db_embedded
+                if mongo_ref_db_name == mongo_emb_db_name:
+                    raise RuntimeError("--db-references et --db-embedded doivent designer deux bases distinctes.")
                 mongo_client = MongoClient(mongo_cfg.uri, serverSelectionTimeoutMS=5000)
                 mongo_client.admin.command("ping")
                 info = mongo_client.server_info()
@@ -479,7 +495,7 @@ def main() -> int:
                     "replica_set_name": hello.get("setName"),
                 }
                 for m in mongo_requested:
-                    db_name = mongo_cfg.db_references if m == "references" else mongo_cfg.db_embedded
+                    db_name = mongo_ref_db_name if m == "references" else mongo_emb_db_name
                     cols = ALL_TABLES if m == "references" else EMBEDDED_COLLECTIONS
                     db = mongo_client[db_name]
                     existing = set(db.list_collection_names())
@@ -520,7 +536,7 @@ def main() -> int:
             finally:
                 cur.close()
         else:
-            params = select_common_parameters_mongo(mongo_client[mongo_cfg.db_references])
+            params = select_common_parameters_mongo(mongo_client[mongo_ref_db_name])
 
         params_json = serialize_params(params)
         metadata["parameters"] = params_json
@@ -552,11 +568,11 @@ def main() -> int:
                         _, _, rows = execute_mysql_query(mysql_conn, q, params, return_rows=True)
                     elif m == "references":
                         _, _, rows = execute_mongo_query(
-                            mongo_client[mongo_cfg.db_references], mongo_ref, q, params, return_rows=True
+                            mongo_client[mongo_ref_db_name], mongo_ref, q, params, return_rows=True
                         )
                     else:
                         _, _, rows = execute_mongo_query(
-                            mongo_client[mongo_cfg.db_embedded], mongo_emb, q, params, return_rows=True
+                            mongo_client[mongo_emb_db_name], mongo_emb, q, params, return_rows=True
                         )
                     results_map[m] = _normalize_rows(rows or [])
                     if ref_rows is None:
@@ -584,9 +600,9 @@ def main() -> int:
                         if m == "mysql":
                             execute_mysql_query(mysql_conn, q, params)
                         elif m == "references":
-                            execute_mongo_query(mongo_client[mongo_cfg.db_references], mongo_ref, q, params)
+                            execute_mongo_query(mongo_client[mongo_ref_db_name], mongo_ref, q, params)
                         else:
-                            execute_mongo_query(mongo_client[mongo_cfg.db_embedded], mongo_emb, q, params)
+                            execute_mongo_query(mongo_client[mongo_emb_db_name], mongo_emb, q, params)
                     except Exception as err:
                         warmup_error = sanitize_error(err)
                         print(f"  [{q}] ERREUR warm-up : {warmup_error}")
@@ -625,11 +641,11 @@ def main() -> int:
                                 dur_ms, rc, _ = execute_mysql_query(mysql_conn, q, params)
                             elif m == "references":
                                 dur_ms, rc, _ = execute_mongo_query(
-                                    mongo_client[mongo_cfg.db_references], mongo_ref, q, params
+                                    mongo_client[mongo_ref_db_name], mongo_ref, q, params
                                 )
                             else:
                                 dur_ms, rc, _ = execute_mongo_query(
-                                    mongo_client[mongo_cfg.db_embedded], mongo_emb, q, params
+                                    mongo_client[mongo_emb_db_name], mongo_emb, q, params
                                 )
                             durations_ok.append(dur_ms)
                             row_count_seen = rc
