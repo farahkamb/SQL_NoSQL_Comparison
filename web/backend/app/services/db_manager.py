@@ -231,6 +231,15 @@ def get_mongo_emb_counts(db_name: str, fast: bool = False) -> dict[str, int]:
     return counts
 
 
+def _is_unknown_system_var_error(exc: Exception) -> bool:
+    """Retourne True uniquement pour une variable systeme MySQL absente (ex. TiDB)."""
+    errno = getattr(exc, "errno", None)
+    if errno == 1193:  # ER_UNKNOWN_SYSTEM_VARIABLE
+        return True
+    msg = str(exc).lower()
+    return "unknown system variable" in msg
+
+
 def get_live_status(dataset: str = "10k") -> dict[str, Any]:
     """Verifie en temps reel la disponibilite de MySQL, MongoDB et des trois modeles."""
     ds = resolve_dataset(dataset)
@@ -239,6 +248,7 @@ def get_live_status(dataset: str = "10k") -> dict[str, Any]:
     mysql_status: dict[str, Any] = {
         "connected": False,
         "version": None,
+        "engine_label": "MySQL (InnoDB)",
         "database": ds["mysql_db"],
         "available_databases": [],
         "buffer_pool_mib": None,
@@ -252,11 +262,21 @@ def get_live_status(dataset: str = "10k") -> dict[str, Any]:
         cur = conn.cursor()
         try:
             cur.execute("SELECT VERSION()")
-            mysql_status["version"] = str(cur.fetchone()[0])
-            cur.execute("SELECT @@innodb_buffer_pool_size")
-            bp = cur.fetchone()[0]
-            if bp:
-                mysql_status["buffer_pool_mib"] = round(int(bp) / (1024 * 1024), 2)
+            version = str(cur.fetchone()[0])
+            mysql_status["version"] = version
+            if "tidb" in version.lower():
+                mysql_status["engine_label"] = "TiDB (MySQL-compatible)"
+            try:
+                cur.execute("SELECT @@innodb_buffer_pool_size")
+                row_bp = cur.fetchone()
+                bp = row_bp[0] if row_bp else None
+                if bp:
+                    mysql_status["buffer_pool_mib"] = round(int(bp) / (1024 * 1024), 2)
+            except Exception as bp_exc:
+                # TiDB et certains serveurs compatibles MySQL n'exposent pas innodb_buffer_pool_size
+                if not _is_unknown_system_var_error(bp_exc):
+                    raise
+                mysql_status["buffer_pool_mib"] = None
             cur.execute("SHOW DATABASES")
             dbs = [str(r[0]) for r in cur.fetchall() if str(r[0]).startswith("ecommerce")]
             mysql_status["available_databases"] = sorted(dbs)

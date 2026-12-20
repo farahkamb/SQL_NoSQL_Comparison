@@ -339,3 +339,120 @@ def test_recommendations_uses_real_v2_data(client: TestClient):
     assert len(body["decision_matrix"]) == 4
     assert body["categories"]["disk_usage"]["winner"] == "references"
     assert any("5M" in c for c in body["caveats"])
+
+
+def test_tidb_explain_parser_and_full_scan_detection():
+    from app.services.indexes_service import (
+        _is_full_scan_access_list,
+        _parse_mysql_or_tidb_explain_rows,
+    )
+
+    # Format tabulaire TiDB
+    tidb_rows = [
+        ("TableReader_7", 10000.0, "root", "", "data:TableFullScan_6"),
+        ("└─TableFullScan_6", 10000.0, "cop[tikv]", "table:commandes", "keep order:false"),
+    ]
+    tidb_cols = ["id", "estRows", "task", "access object", "operator info"]
+    plan, access, idxs, est = _parse_mysql_or_tidb_explain_rows(tidb_rows, tidb_cols)
+    assert len(plan["rows"]) == 2
+    assert _is_full_scan_access_list(access) is True
+    assert max(est) == 10000
+    assert idxs == []
+
+    # Format index TiDB
+    tidb_idx_rows = [
+        ("IndexLookUp_10", 50.0, "root", "", ""),
+        ("├─IndexRangeScan_8", 50.0, "cop[tikv]", "table:commandes, index:idx_commandes_date(date_commande)", "range:[...]"),
+    ]
+    _, acc_idx, idxs_found, est_idx = _parse_mysql_or_tidb_explain_rows(tidb_idx_rows, tidb_cols)
+    assert _is_full_scan_access_list(acc_idx) is False
+    assert len(idxs_found) == 1
+    assert max(est_idx) == 50
+
+
+def test_db_status_survives_missing_innodb_buffer_pool_var():
+    from unittest.mock import MagicMock
+    from app.services.db_manager import get_live_status
+
+    fake_cur = MagicMock()
+    def _exec(sql, *args, **kwargs):
+        if "innodb_buffer_pool_size" in sql:
+            raise RuntimeError("Unknown system variable 'innodb_buffer_pool_size'")
+        if "SELECT VERSION()" in sql:
+            fake_cur.fetchone.return_value = ("8.0.11-TiDB-v8.1.0",)
+        elif "SHOW DATABASES" in sql:
+            fake_cur.fetchall.return_value = [("ecommerce_10k",)]
+        elif "SHOW TABLES" in sql:
+            fake_cur.fetchall.return_value = [("clients",), ("commandes",)]
+    fake_cur.execute.side_effect = _exec
+    fake_conn = MagicMock()
+    fake_conn.cursor.return_value = fake_cur
+
+    with patch("app.services.db_manager.get_mysql_server_connection", return_value=fake_conn), \
+         patch("app.services.db_manager.get_mysql_entity_counts", return_value={"commandes": 10000}), \
+         patch("app.services.db_manager.get_mongo_client", side_effect=RuntimeError("skip mongo")):
+        st = get_live_status("10k")
+        assert st["mysql"]["connected"] is True
+        assert st["mysql"]["engine_label"] == "TiDB (MySQL-compatible)"
+        assert st["mysql"]["buffer_pool_mib"] is None
+        assert st["mysql"]["counts"]["commandes"] == 10000
+
+
+def test_db_status_propagates_network_error_on_buffer_pool_query():
+    import mysql.connector
+    from unittest.mock import MagicMock
+    from app.services.db_manager import get_live_status
+
+    fake_cur = MagicMock()
+    def _exec(sql, *args, **kwargs):
+        if "innodb_buffer_pool_size" in sql:
+            raise mysql.connector.OperationalError(msg="Lost connection to MySQL server", errno=2013)
+        if "SELECT VERSION()" in sql:
+            fake_cur.fetchone.return_value = ("8.0.36",)
+    fake_cur.execute.side_effect = _exec
+    fake_conn = MagicMock()
+    fake_conn.cursor.return_value = fake_cur
+
+    with patch("app.services.db_manager.get_mysql_server_connection", return_value=fake_conn), \
+         patch("app.services.db_manager.get_mongo_client", side_effect=RuntimeError("skip mongo")):
+        st = get_live_status("10k")
+        assert st["mysql"]["connected"] is False
+        assert "Lost connection" in (st["mysql"]["error"] or "")
+
+
+def test_explain_propagates_network_error_and_falls_back_on_unsupported_json():
+    import mysql.connector
+    from unittest.mock import MagicMock
+    from app.services.indexes_service import run_explain
+
+    # 1. OperationalError / InterfaceError -> doit etre relancee sans fallback EXPLAIN
+    for err in (
+        mysql.connector.OperationalError(msg="Lost connection", errno=2013),
+        mysql.connector.InterfaceError(msg="Can't connect", errno=2003),
+    ):
+        cur = MagicMock()
+        cur.execute.side_effect = err
+        conn = MagicMock()
+        conn.cursor.return_value = cur
+        with patch("app.services.indexes_service.get_mysql_connection", return_value=conn):
+            with pytest.raises(type(err)):
+                run_explain("mysql", "Q4", "10k")
+            assert cur.execute.call_count == 1
+
+    # 2. Erreur FORMAT=JSON non supporte (errno 1064) -> fallback EXPLAIN tabulaire
+    cur2 = MagicMock()
+    call_idx = {"n": 0}
+    def _exec2(sql, *args, **kwargs):
+        call_idx["n"] += 1
+        if call_idx["n"] == 1:
+            raise mysql.connector.ProgrammingError(msg="You have an error in your SQL syntax near FORMAT=JSON", errno=1064)
+        cur2.description = [("id",), ("estRows",), ("task",), ("access object",), ("operator info",)]
+        cur2.fetchall.return_value = [("TableFullScan_6", 10000.0, "cop[tikv]", "table:paiements", "")]
+    cur2.execute.side_effect = _exec2
+    conn2 = MagicMock()
+    conn2.cursor.return_value = cur2
+    with patch("app.services.indexes_service.get_mysql_connection", return_value=conn2):
+        res = run_explain("mysql", "Q4", "10k")
+        assert res["explain_type"] == "EXPLAIN"
+        assert res["has_full_scan"] is True
+        assert cur2.execute.call_count == 2

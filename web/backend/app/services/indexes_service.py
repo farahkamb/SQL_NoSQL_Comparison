@@ -8,6 +8,7 @@ import time
 from typing import Any
 
 from pymongo import ASCENDING, DESCENDING
+import mysql.connector
 
 from app.config import ensure_repo_on_sys_path
 from app.services.db_manager import (
@@ -272,8 +273,62 @@ def _build_mongo_pipeline(model: str, query_id: str, params: dict[str, Any]) -> 
     raise ValueError(f"EXPLAIN non supporte pour {query_id} (utiliser Q1-Q8).")
 
 
+def _parse_mysql_or_tidb_explain_rows(rows: list[tuple[Any, ...]], col_names: list[str]) -> tuple[dict[str, Any], list[str], list[str], list[int]]:
+    """Parse un EXPLAIN tabulaire MySQL/TiDB sans lever d'erreur."""
+    dict_rows = [dict(zip(col_names, r)) for r in rows]
+    access_types: list[str] = []
+    indexes: list[str] = []
+    est_rows: list[int] = []
+    for dr in dict_rows:
+        # Format MySQL classique
+        if "table" in dr and "type" in dr:
+            tbl = str(dr.get("table") or "?")
+            at = str(dr.get("type") or "?")
+            access_types.append(f"{tbl}:{at}")
+            if dr.get("key"):
+                indexes.append(f"{tbl}.{dr['key']}")
+            if dr.get("rows") is not None:
+                try:
+                    est_rows.append(max(1, int(float(dr["rows"]))))
+                except (ValueError, TypeError):
+                    pass
+        # Format TiDB (id, estRows, task, access object, operator info)
+        elif "id" in dr and "estRows" in dr:
+            op_id = str(dr.get("id") or "?")
+            acc_obj = str(dr.get("access object") or "")
+            access_types.append(op_id)
+            if "index:" in acc_obj.lower():
+                indexes.append(acc_obj)
+            try:
+                est_rows.append(max(1, int(round(float(dr["estRows"])))))
+            except (ValueError, TypeError):
+                pass
+    return {"rows": dict_rows}, access_types, indexes, est_rows
+
+
+def _is_unsupported_explain_json_error(exc: Exception) -> bool:
+    """Retourne True uniquement si EXPLAIN FORMAT=JSON n'est pas supporte par le serveur."""
+    if isinstance(exc, (mysql.connector.InterfaceError, mysql.connector.OperationalError)):
+        return False
+    if isinstance(exc, json.JSONDecodeError):
+        return True
+    errno = getattr(exc, "errno", None)
+    if errno in {1064, 1235}:  # ER_PARSE_ERROR, ER_NOT_SUPPORTED_YET
+        return True
+    msg = str(exc).lower()
+    return ("format=json" in msg or "not supported" in msg) and "connection" not in msg
+
+
+def _is_full_scan_access_list(access_types: list[str]) -> bool:
+    for at in access_types:
+        low = at.lower()
+        if ":all" in low or "table_scan" in low or "tablefullscan" in low:
+            return True
+    return False
+
+
 def run_explain(model: str, query_id: str, dataset: str = "10k", params: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Execute EXPLAIN FORMAT=JSON (MySQL) ou explain('executionStats') (MongoDB)."""
+    """Execute EXPLAIN FORMAT=JSON (MySQL/TiDB avec fallback EXPLAIN) ou explain('executionStats') (MongoDB)."""
     m = (model or "").strip().lower()
     qid = (query_id or "").strip().upper()
     if qid not in ("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"):
@@ -295,19 +350,42 @@ def run_explain(model: str, query_id: str, dataset: str = "10k", params: dict[st
         conn = get_mysql_connection(db_name, autocommit=True)
         cur = conn.cursor()
         try:
-            cur.execute(f"EXPLAIN FORMAT=JSON {sql}", q_args)
-            raw_json = cur.fetchone()[0]
-            plan_obj = json.loads(raw_json)
+            explain_type = "EXPLAIN FORMAT=JSON"
+            plan_obj: dict[str, Any] = {}
             access_types: list[str] = []
             indexes: list[str] = []
             est_rows: list[int] = []
-            _walk_mysql_plan(plan_obj, access_types, indexes, est_rows)
-            has_full_scan = any(":ALL" in at or "table_scan" in at.lower() for at in access_types)
+            try:
+                cur.execute(f"EXPLAIN FORMAT=JSON {sql}", q_args)
+                fetched = cur.fetchall()
+                col_names = [d[0] for d in (cur.description or [])]
+                # MySQL 8/26 renvoie 1 ligne avec 1 colonne JSON ; TiDB peut renvoyer plusieurs lignes
+                if len(fetched) == 1 and len(fetched[0]) == 1 and isinstance(fetched[0][0], (str, bytes)):
+                    parsed = json.loads(fetched[0][0])
+                    if isinstance(parsed, dict):
+                        plan_obj = parsed
+                        _walk_mysql_plan(plan_obj, access_types, indexes, est_rows)
+                    else:
+                        plan_obj = {"plan": parsed}
+                else:
+                    explain_type = "EXPLAIN (TiDB/tabulaire)"
+                    plan_obj, access_types, indexes, est_rows = _parse_mysql_or_tidb_explain_rows(fetched, col_names)
+            except Exception as exp_exc:
+                # Repli uniquement si FORMAT=JSON n'est pas supporte ; relancer toute erreur reseau
+                if not _is_unsupported_explain_json_error(exp_exc):
+                    raise
+                cur.execute(f"EXPLAIN {sql}", q_args)
+                fetched = cur.fetchall()
+                col_names = [d[0] for d in (cur.description or [])]
+                explain_type = "EXPLAIN"
+                plan_obj, access_types, indexes, est_rows = _parse_mysql_or_tidb_explain_rows(fetched, col_names)
+
+            has_full_scan = _is_full_scan_access_list(access_types)
             return {
                 "model": m,
                 "database": db_name,
                 "query_id": qid,
-                "explain_type": "EXPLAIN FORMAT=JSON",
+                "explain_type": explain_type,
                 "access_types": access_types,
                 "indexes_used": sorted(set(indexes)),
                 "has_full_scan": has_full_scan,

@@ -167,6 +167,45 @@ class TestMySQLConfig(unittest.TestCase):
         self.assertEqual(cfg["database"], "ecommerce_10k")
         self.assertTrue(cfg["autocommit"])
         self.assertEqual(cfg["port"], 3306)
+        self.assertNotIn("ssl_ca", cfg)
+        self.assertNotIn("ssl_verify_cert", cfg)
+        self.assertNotIn("ssl_verify_identity", cfg)
+
+    def test_mysql_ssl_optional_and_validation(self):
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=".pem", delete=False) as tf:
+            ca_file = tf.name
+        try:
+            cfg_default_verify = self._run_with_env(
+                {"MYSQL_SSL_CA": ca_file},
+                lambda: mysql_config.get_mysql_config(database="ecommerce_10k"),
+            )
+            self.assertEqual(cfg_default_verify["ssl_ca"], ca_file)
+            self.assertTrue(cfg_default_verify["ssl_verify_cert"])
+            self.assertTrue(cfg_default_verify["ssl_verify_identity"])
+
+            cfg_no_verify = self._run_with_env(
+                {"MYSQL_SSL_CA": ca_file, "MYSQL_SSL_VERIFY": "false"},
+                lambda: mysql_config.get_mysql_config(database="ecommerce_10k"),
+            )
+            self.assertEqual(cfg_no_verify["ssl_ca"], ca_file)
+            self.assertFalse(cfg_no_verify["ssl_verify_cert"])
+            self.assertFalse(cfg_no_verify["ssl_verify_identity"])
+
+            with self.assertRaises(ValueError):
+                self._run_with_env(
+                    {"MYSQL_SSL_CA": ca_file, "MYSQL_SSL_VERIFY": "maybe"},
+                    mysql_config.get_mysql_ssl_config,
+                )
+
+            with self.assertRaises(ValueError):
+                self._run_with_env(
+                    {"MYSQL_SSL_CA": str(Path(ca_file).with_name("missing_ca_bundle.pem"))},
+                    mysql_config.get_mysql_ssl_config,
+                )
+        finally:
+            Path(ca_file).unlink(missing_ok=True)
 
 
 class TestMigrationAndValidationHelpers(unittest.TestCase):
